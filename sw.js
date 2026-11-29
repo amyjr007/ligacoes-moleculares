@@ -1,6 +1,6 @@
 /* Service worker do app. Guarda tudo na instalação: depois da primeira
    visita, o app abre inteiro sem internet. */
-const CACHE = 'moleculas-v448';
+const CACHE = 'moleculas-v449';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ARQUIVOS = [
   './imagens/etanol.png',
   './imagens/final_image.jpg',
   './imagens/g.n.lewis.avif',
+  './imagens/icone-referencia.png',
   './imagens/lewis2.jpg',
   './fontes/atkinson-hyperlegible-400.woff2',
   './fontes/atkinson-hyperlegible-700.woff2',
@@ -52,7 +53,9 @@ const ARQUIVOS = [
   './audio/audio_moleculas_11.1C.mp3',
   './audio/audio_moleculas_11.1D.mp3',
   './audio/audio_moleculas_11.2.mp3',
+  './audio/audio_moleculas_11.2A.mp3',
   './audio/audio_moleculas_11.3.mp3',
+  './audio/audio_moleculas_11.3A(1).mp3',
   './audio/audio_moleculas_11.3A.mp3',
   './audio/audio_moleculas_11.3C.mp3',
   './audio/audio_moleculas_11.mp3',
@@ -61,7 +64,9 @@ const ARQUIVOS = [
   './audio/audio_moleculas_12.3.mp3',
   './audio/audio_moleculas_12.4.mp3',
   './audio/audio_moleculas_12.5.mp3',
+  './audio/audio_moleculas_12.6(1).mp3',
   './audio/audio_moleculas_12.6.mp3',
+  './audio/audio_moleculas_12.7.mp3',
   './audio/audio_moleculas_12.9.mp3',
   './audio/audio_moleculas_12.mp3',
   './audio/audio_moleculas_13.1.mp3',

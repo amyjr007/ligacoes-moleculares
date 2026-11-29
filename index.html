@@ -235,6 +235,23 @@
   /* z-index: a cena inteira fica numa camada só, abaixo do play — nada dela (como a área de arrastar
      os átomos de Cl) pode cobrir o botão e roubar o toque */
   #conteudoPalco { position: absolute; inset: 0; z-index: 1; }
+  /* o laboratório de fundo (Lab): atrás da cena, um pouco desfocado (profundidade); o véu escurece as bordas */
+  .lab-fundo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+    opacity: 0; transition: opacity .9s ease, filter 1s ease; filter: blur(4px); transform: scale(1.03); }   /* (desfocado: fica atrás da cena; a folga esconde a borda do desfoque) */
+  .lab-fundo.pronto { opacity: 1; }
+  .lab-veu { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease;
+    background: #0b111c; }   /* (o quanto escurece é a opacidade: 70% na câmera combinada, 85% na do copo — lab-foco) */
+  .palco.com-lab { background-image: none; }
+  .palco.com-lab .lab-veu { opacity: .7; }
+  .lab-copo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  /* narração 3, do 11s ao mundo quântico: o laboratório é a cena (o copo da bancada da direita) — nítido, 85% escuro */
+  .palco.lab-foco .lab-fundo { filter: blur(4px); transform: none; }   /* (desfocado também; sem a folga de 3%: a sala casa com as cenas 3D) */
+  .palco.com-lab.lab-foco .lab-veu { opacity: .85; transition-duration: 1s; }
+  /* editor: a posição da câmera do laboratório, no canto do palco */
+  .lab-hud { position: absolute; left: 10px; top: 10px; z-index: 55; display: none; pointer-events: none; white-space: pre;
+    padding: 6px 9px; border-radius: 8px; background: rgba(13,20,33,.88); border: 1px solid rgba(255,194,75,.5);
+    color: var(--ambar); font: 700 11px/1.5 var(--display); }
+  .lab-hud.on { display: block; }
   /* no palco nada é texto para selecionar: sem isso, tocar nas letras dos átomos (C, O, H...) abria no Chrome do Android
      o "Toque para ver os resultados da pesquisa" (Tocar para pesquisar) */
   .palco { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -943,10 +960,9 @@
     #conteudoPalco .c11l-checar.lv-ccl4 { translate: calc(var(--pw, 965px) * .251) calc(-100% + var(--ph, 448px) * (.038 - .052)); }
     #conteudoPalco .c12-fila.lv-cs2 { translate: calc(var(--pw, 965px) * .003) calc(var(--ph, 448px) * -.179); }
     #conteudoPalco .c12-fila.lv-hcn { translate: 0 calc(var(--ph, 448px) * -.167); }
-    #conteudoPalco .c12-fila.lv-sio2 { translate: calc(var(--pw, 965px) * .003) calc(var(--ph, 448px) * -.14); }
-    /* (o CS₂ e o SiO₂: os 16 elétrons em duas fileiras de 4 pares) */
-    #conteudoPalco .c12-fila.lv-cs2, #conteudoPalco .c12-fila.lv-sio2 { display: grid; grid-template-columns: repeat(8, auto); justify-content: center; row-gap: 12px; }
-    #conteudoPalco .c12-fila.lv-cs2 > .c12-e:nth-child(8n+1), #conteudoPalco .c12-fila.lv-sio2 > .c12-e:nth-child(8n+1) { margin-left: 0; }
+    /* (o CS₂: os 16 elétrons em duas fileiras de 4 pares) */
+    #conteudoPalco .c12-fila.lv-cs2 { display: grid; grid-template-columns: repeat(8, auto); justify-content: center; row-gap: 12px; }
+    #conteudoPalco .c12-fila.lv-cs2 > .c12-e:nth-child(8n+1) { margin-left: 0; }
     #conteudoPalco .c12-fila.lv-ph3 { translate: calc(var(--pw, 965px) * .001) calc(var(--ph, 448px) * -.107); }
     #conteudoPalco .c11l-checar.lv-ph3 { translate: 0 calc(-100% + var(--ph, 448px) * (.038 + .017)); }
     #conteudoPalco .c12-fila.lv-o3 { translate: calc(var(--pw, 965px) * .002) calc(var(--ph, 448px) * -.118); }
@@ -988,15 +1004,15 @@
     #conteudoPalco .c11l-checar { gap: 28px; translate: 0 calc(-100% + var(--ph, 655px) * .13); }   /* (centralizados no palco) */
     #conteudoPalco .c11l-checar .c11l-ic { width: 41px; height: 41px; font-size: 1.35rem; }
     #conteudoPalco .c11l-checar .c11l-ic svg { width: 22px; height: 22px; }
-    /* cada exemplo livre (lv-…): a fileira de elétrons mais alta (H₂S, NF₃, HCN, O₃), em duas fileiras de 4 pares (CS₂, SiO₂);
+    /* cada exemplo livre (lv-…): a fileira de elétrons mais alta (H₂S, NF₃, HCN, O₃), em duas fileiras de 4 pares (CS₂);
        os botões mais baixos (NF₃, CCl₄) */
     #conteudoPalco .c12-fila.lv-h2s, #conteudoPalco .c12-fila.lv-nf3 { margin-bottom: 20px; }
     #conteudoPalco .c12-fila.lv-hcn { margin-bottom: 34px; }
     #conteudoPalco .c12-fila.lv-o3 { margin-bottom: 16px; }
     /* os elétrons que já saíram (para uma ligação ou um par) deixam de ocupar lugar: os que sobram ficam centralizados */
     #conteudoPalco .c12-fila[class*="lv-"] > .c12-e.foi[style*="visibility: hidden"] { display: none; }
-    #conteudoPalco .c12-fila.lv-cs2, #conteudoPalco .c12-fila.lv-sio2 { display: grid; grid-template-columns: repeat(8, auto); row-gap: 12px; }
-    #conteudoPalco .c12-fila.lv-cs2 > .c12-e:nth-child(8n+1), #conteudoPalco .c12-fila.lv-sio2 > .c12-e:nth-child(8n+1) { margin-left: 0; }
+    #conteudoPalco .c12-fila.lv-cs2 { display: grid; grid-template-columns: repeat(8, auto); row-gap: 12px; }
+    #conteudoPalco .c12-fila.lv-cs2 > .c12-e:nth-child(8n+1) { margin-left: 0; }
     #conteudoPalco .c11l-checar.lv-nf3 { margin-top: 10px; }
     #conteudoPalco .c11l-checar.lv-ccl4 { margin-top: 24px; }   /* (fora de cima das fileiras de elétrons, na altura dos outros exemplos) */
     #capa #btnIniciar { scale: .811; }
@@ -1209,7 +1225,8 @@
   #capa .dev-camada { position: fixed; }
   .dev-barra button { min-width: 38px; height: 38px; padding: 0 9px; border-radius: 9px; border: 0; cursor: pointer;
     background: rgba(255,255,255,.08); color: #F4F7FB; font: 800 .85rem/1 var(--display); touch-action: manipulation; }
-  .dev-barra button:active { background: var(--ambar); color: var(--preto); }
+  .dev-barra button:active, .dev-barra button.ativo { background: var(--ambar); color: var(--preto); }
+  .dev-camada.cam { cursor: grab; outline-color: rgba(122,168,255,.8); }
   .dev-barra .dev-nome { align-self: center; max-width: 11em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     color: var(--ambar); font: 700 .7rem/1 var(--display); padding: 0 6px; }
   .dev-aviso { position: fixed; left: 50%; bottom: 60px; translate: -50% 0; z-index: 200; padding: .55em 1.1em; border-radius: 999px;
@@ -1492,12 +1509,12 @@
     pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   .s7-lupa.arrastando { cursor: grabbing; }
 
-  /* a dica do 1º exemplo: um dedo apertando o vidro e o aviso "Mova a lupa" */
-  .q2-dedo { position: absolute; left: 30%; top: 38%; width: 46%; z-index: 2; pointer-events: none;
-    opacity: 0; transition: opacity .35s ease; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
-  .q2-frasco .q2-dedo svg { display: block; width: 100%; height: auto; aspect-ratio: 1; max-width: none; fill: #fff; stroke: #1b2330; stroke-width: .6; paint-order: stroke; }
-  .com-dica .q2-dedo { opacity: 1; animation: q2Aperta 1.2s ease-in-out infinite; }
-  @keyframes q2Aperta { 50% { transform: scale(.9); } }
+  /* a mãozinha que mostra que a lupa se move (dicaMaoLupa): a ponta do dedo fica no ponto (left/top) */
+  .lupa-mao { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0;
+    width: clamp(34px, 4.5vmin + 16px, 54px); translate: -46% -4%; transform-origin: 46% 4%;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+  .lupa-mao svg, .q2-frasco .lupa-mao svg { display: block; width: 100%; height: auto; max-width: none; aspect-ratio: auto; }
+  /* a dica do 1º exemplo: a mãozinha movendo a lupa e o aviso "Mova a lupa" */
   .q2-dica-txt { position: absolute; left: 50%; top: 2%; z-index: 5; translate: -50% 0; white-space: nowrap; pointer-events: none;
     padding: 6px 14px; border-radius: 999px; background: var(--accent); color: #1b1200;
     font-family: var(--ff-display); font-weight: 800; font-size: clamp(13px, 1.8vw, 17px);
@@ -1507,7 +1524,6 @@
   .q2-questao[data-n="1"] .q2-enunciado { margin-bottom: 6px; }
   .q2-caso[data-caso="1"] { padding-bottom: 0; }
   .q2-caso[data-caso="1"] .q2-amostra { gap: 4px; }
-  @media (prefers-reduced-motion: reduce) { .com-dica .q2-dedo { animation: none; } }
   /* só a lupa da face da frente responde: as das faces de trás herdariam o toque */
   .q2-face:not(.frente) .s7-lupa { pointer-events: none; }
   /* O CAMPO é quatro lupas de largura, e anda ao contrário dela (ver arrastaLupa):
@@ -1703,7 +1719,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v448 · 08/11/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v449 · 29/11/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -1737,6 +1753,11 @@
   </header>
 
   <main class="palco" id="palco">
+    <!-- o laboratório de fundo (Lab): desenhado em 3D e copiado para cá; o véu escurece as bordas para a cena ler bem -->
+    <canvas class="lab-fundo" id="labFundo" aria-hidden="true"></canvas>
+    <div class="lab-veu" aria-hidden="true"></div>
+    <!-- o copo d'água do laboratório (áudio 3), desenhado à parte: nítido e claro, por cima do desfoque e do véu da sala -->
+    <canvas class="lab-copo" id="labCopo" aria-hidden="true"></canvas>
     <!-- Os eventos das narrações são desenhados aqui -->
     <div id="conteudoPalco"></div>
 
@@ -1764,6 +1785,7 @@
       <button data-dev="maior" title="Aumentar">+</button>
       <button data-dev="grupo" title="Selecionar o bloco de fora (ex.: a figura inteira)">⬚</button>
       <button data-dev="desfazer" title="Desfazer o ajuste deste elemento">↺</button>
+      <button data-dev="camera" title="Mover a câmera do laboratório (no computador: Ctrl + arrastar e Ctrl + rodinha)">🎥</button>
       <button data-dev="copiar" title="Copiar os ajustes">Copiar</button>
       <button data-dev="sair" title="Fechar o editor (copia os ajustes)">✕</button>
     </div>
@@ -2302,6 +2324,61 @@
 </div>
 
 <script>
+/* ── A MÃOZINHA QUE MOSTRA QUE A LUPA SE MOVE ──
+   Aparece ao lado da lupa, vai até ela, aperta, passeia com ela (a lupa volta
+   ao lugar), solta e some; depois de "pausa" segundos, tudo de novo — até parar().
+   Usada na lupa do copo (Lupa.colocar) e na do 1º exemplo do quiz.
+   onde: o elemento em que a mão entra (o mesmo da lupa: as coordenadas são as dele)
+   centro(): o centro da lupa parada, em px de "onde" · raio(): o raio da lente
+   mover(x, y): desloca a lupa (x, y) a partir do lugar dela e devolve o que coube
+   amplitude(): [ax, ay], quanto ela passeia · vale(): falso faz a dica parar
+   aoParar(): chamado quando ela para (por parar() ou por vale()) */
+function dicaMaoLupa({ onde, centro, raio, mover, amplitude, pausa, vale = () => true, aoParar = () => {} }) {
+  const CICLO = 3.4;   // s: aparece (.35), vai até a lupa (.8), aperta (.2), passeia (1.6), solta (.15), some (.3)
+  let mao = null, raf = 0, t0 = 0, movendo = false;
+  const suave = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+  const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+  // (voltar: a lupa volta para o lugar se parou no meio do passeio; no toque de verdade, não — ela fica embaixo do dedo)
+  const parar = (voltar = false) => {
+    cancelAnimationFrame(raf); raf = 0; t0 = 0;
+    if (movendo) { movendo = false; if (voltar) mover(0, 0); }
+    if (mao) { mao.remove(); mao = null; }
+    aoParar();
+  };
+  const quadro = agora => {
+    if (!onde.isConnected || !vale()) { parar(true); return; }
+    t0 = t0 || agora;
+    const t = ((agora - t0) / 1000) % (CICLO + pausa);
+    const [cx, cy] = centro(), r = raio();
+    // de onde a mão vem: embaixo e à direita da lupa, sem sair do elemento
+    const sx = lim(cx + r * .85, 10, onde.clientWidth - 30), sy = lim(cy + r * .95, 10, onde.clientHeight - 50);
+    let x = cx, y = cy, op = 1, esc = 1;
+    if (t < .35) { x = sx; y = sy; op = t / .35; }                                   // aparece
+    else if (t < 1.15) { const k = suave((t - .35) / .8); x = sx + (cx - sx) * k; y = sy + (cy - sy) * k; }   // vai até a lupa
+    else if (t < 1.35) esc = 1 - .15 * (t - 1.15) / .2;                               // aperta
+    else if (t < 2.95) {                                                              // passeia com ela e volta ao lugar
+      const k = suave((t - 1.35) / 1.6), [ax, ay] = amplitude();
+      movendo = true;
+      const [dx, dy] = mover(ax * Math.sin(2 * Math.PI * k), -ay * Math.sin(Math.PI * k));
+      x = cx + dx; y = cy + dy; esc = .85;
+    } else {
+      if (movendo) { movendo = false; mover(0, 0); }
+      if (t < 3.1) esc = .85 + .15 * (t - 2.95) / .15;                                // solta
+      else op = t < CICLO ? 1 - (t - 3.1) / .3 : 0;                                   // some (e espera a pausa)
+    }
+    Object.assign(mao.style, { left: `${x}px`, top: `${y}px`, opacity: op, transform: `scale(${esc})` });
+    raf = requestAnimationFrame(quadro);
+  };
+  return {
+    iniciar() {
+      if (raf) return;
+      if (!mao) { onde.insertAdjacentHTML("beforeend", `<span class="lupa-mao" aria-hidden="true">${Cena83.MAO}</span>`); mao = onde.lastElementChild; }
+      raf = requestAnimationFrame(quadro);
+    },
+    parar
+  };
+}
+
 /* =========================================================
    QUIZ — trazido do app "Modelos Atômicos" (Capítulo II, 3º postulado).
    Duas questões de seis exemplos cada; o acerto gira os dois prismas e
@@ -2600,37 +2677,41 @@ const Quiz = (() => {
     fig._voltaLupa = () => { solta(); poe(0, 0); };   // o quiz recomeçando põe a lupa de volta no lugar
   }
 
-  /* ── A DICA: UM DEDO MOVENDO A LUPA ──
-     No 1º exemplo (a água), um dedo passeia com a lupa pelo copo, em oito
-     deitado, e um aviso diz "Mova a lupa". Para assim que a pessoa toca na
-     lupa — e daí não volta mais. Se o exemplo mudar sem ela ter tocado, a
-     dica para e reaparece quando o quiz recomeçar. */
+  /* ── A DICA: A MÃOZINHA MOVENDO A LUPA ──
+     No 1º exemplo (a água): a mãozinha aparece, vai até a lupa, passeia com
+     ela e some — de novo a cada 3s — e um aviso diz "Mova a lupa". Para assim
+     que a pessoa toca na lupa, e daí não volta mais. Se o exemplo mudar sem
+     ela ter tocado, a dica para e reaparece quando o quiz recomeçar. Nos
+     exemplos seguintes não há dica. */
   const figDica = modal.querySelector('[data-caso="1"] .q2-face.f0 .q2-amostra');
-  let dicaVista = false, dicaRaf = 0;
-  figDica.querySelector(".q2-lupa").insertAdjacentHTML("beforeend",
-    '<span class="q2-dedo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg></span>');
+  let dicaVista = false, dicaMao = null;
   figDica.insertAdjacentHTML("beforeend", '<span class="q2-dica-txt">Mova a lupa</span>');
+  // deVez: tocou na lupa (a lupa fica embaixo do dedo); senão (o exemplo mudou, o quiz fechou), ela volta para o lugar
   function paraDica(deVez) {
     if (deVez) dicaVista = true;
-    cancelAnimationFrame(dicaRaf); dicaRaf = 0;
+    if (dicaMao) dicaMao.parar(!deVez);
     figDica.classList.remove("com-dica");
   }
   figDica._paraDica = paraDica;
   function iniciaDica() {
-    if (dicaVista || dicaRaf) return;
+    if (dicaVista) return;
+    const face = figDica.closest(".q2-face"), lupa = figDica.querySelector(".q2-lupa");
+    const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+    dicaMao = dicaMao || dicaMaoLupa({
+      onde: figDica.querySelector(".q2-frasco"),
+      centro: () => [lupa.offsetLeft, lupa.offsetTop],          // (a lupa é ancorada pelo centro: left 50%, top --qlupay)
+      raio: () => lupa.offsetWidth / 2,
+      mover: (x, y) => {
+        const l = figDica._limites(), dx = lim(x, l.x0, l.x1), dy = lim(y, l.y0, l.y1);
+        figDica._poe(dx, dy); return [dx, dy];
+      },
+      amplitude: () => { const l = figDica._limites(); return [Math.max(0, Math.min(-l.x0, l.x1) * .75), Math.max(0, Math.min(-l.y0, l.y1) * .6)]; },
+      pausa: 3,                                                  // de novo a cada 3s
+      vale: () => face.classList.contains("frente") && aberto(),
+      aoParar: () => figDica.classList.remove("com-dica")
+    });
     figDica.classList.add("com-dica");
-    const face = figDica.closest(".q2-face");
-    let t0 = 0;
-    const quadro = agora => {
-      if (!face.classList.contains("frente") || !aberto()) { paraDica(false); return; }
-      t0 = t0 || agora;
-      const t = (agora - t0) / 1000, entra = Math.min(1, t / .8);        // começa parado e ganha amplitude
-      const l = figDica._limites();
-      const ax = Math.min(-l.x0, l.x1) * .75 * entra, ay = Math.min(-l.y0, l.y1) * .6 * entra;
-      figDica._poe(ax * Math.sin(t * 1.5), ay * Math.sin(t * 3));
-      dicaRaf = requestAnimationFrame(quadro);
-    };
-    dicaRaf = requestAnimationFrame(quadro);
+    dicaMao.iniciar();
   }
 
   /* ── QUESTÃO 1 MAIOR ──
@@ -2884,13 +2965,15 @@ const NARRACOES = [
       { tempo: 26.5, acao: () => Cena2.legendaCeleste() }  // a legenda passa à cor dos elétrons (fade)
     ] },
   { id: "dialogo3", titulo: "A menor parte de uma substância", src: "audio/audio_moleculas_3.mp3",
-    inicio: () => Cena2.montarFinal(),                     // parte da tela final da narração 2
+    // parte da tela final da narração 2; a câmera do laboratório passa a seguir o áudio (Cena3.ROTEIRO_LAB)
+    inicio: () => { Cena2.montarFinal(); Lab.seguir(Cena3.ROTEIRO_LAB); },
     eventos: [
       { tempo: 1,    acao: () => Cena3.desmoronar() },     // a definição desmorona
       { tempo: 4,    acao: () => Cena3.frase() },          // "Representam a menor porção estável e neutra..." (até 6,7s)
-      { tempo: 7,    acao: () => Cena3.preparar() },       // monta o cubo e o copo com a tela parada (nada muda à vista)
-      { tempo: 11,   acao: () => Cena3.cubo() },           // molécula + legenda viram a face de um cubo que gira: copo d'água
-      // 17 → 20,3s: zoom na água; depois a câmera espera perto da água (presa ao tempo do áudio — ver Copo.montar)
+      { tempo: 7,    acao: () => Cena3.prepararQuantico() },   // o mundo quântico já nasce montado, invisível (não trava o mergulho)
+      { tempo: 11,   acao: () => Cena3.mergulhar() },      // 11 → 12,8s: a câmera vira para o copo da bancada da direita e chega perto;
+                                                           //   a molécula fica para trás, parada, e some 2s depois (13s)
+      // 17 → 20,3s: mais zoom na água; depois a câmera espera perto da água (presa ao tempo do áudio — ver ROTEIRO_LAB)
       { tempo: 22.3, acao: () => Cena3.dash() },           // "dash": entrando na substância (clarão no auge em 23s)
       { tempo: 23,   acao: () => Cena3.quantico() }        // moléculas de água no mundo quântico (tocáveis)
     ] },
@@ -4299,7 +4382,7 @@ const Cena0 = {
     Palco.animar(h, [{ top: "70%", fontSize: de }, { top: topo, fontSize: para }], { duracao: 1, easing }).finished.then(() => h.classList.add("tit-mol"), () => {});
   },
   frase() { Palco.digitar(this.$(".c0-frase"), "Vamos construir moléculas", 1); },
-  octeto() { Palco.digitar(this.$(".c0-octeto"), "Regra do Octeto", 1); },
+  octeto() { Palco.digitar(this.$(".c0-octeto"), "“Regra do Octeto”", 1); },
   lewis() {
     Palco.animar(this.$(".c0-lewis"), [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duracao: 1, easing: "ease-out" });
   },
@@ -4312,7 +4395,7 @@ const Cena0 = {
     this.$(".c0-titulo").classList.add("tit-mol");   // (no tablet: o padrão_título)
     Palco.letras(this.$(".c0-titulo"), "Moléculas");
     Palco.letras(this.$(".c0-frase"), "Vamos construir moléculas");
-    Palco.letras(this.$(".c0-octeto"), "Regra do Octeto");
+    Palco.letras(this.$(".c0-octeto"), "“Regra do Octeto”");
     this.$(".c0-lewis").style.opacity = 1;
   }
 };
@@ -4547,40 +4630,82 @@ const Cena3 = {
   },
   frase() {
     Palco.adicionar(`<p class="c3-frase"></p>`);
+    // (ajuste da professora no áudio 3, aos 20,4s: a frase 2% à direita e 10% mais alta, o título 1% mais alto — fora do copo;
+    //  em % do palco. No mundo quântico eles voltam ao lugar de sempre — ver textosSubstancia)
+    const W = Palco.el.clientWidth, H = Palco.el.clientHeight, t = this.$(".c0-titulo");
+    this.$(".c3-frase").style.translate = `${Math.round(W * .02)}px ${Math.round(H * -.10)}px`;
+    if (t) t.style.translate = `0px ${Math.round(H * -.01)}px`;
     Palco.digitar(this.$(".c3-frase"), "“Representam a menor porção estável e neutra de substâncias moleculares”.", 2.7);
   },
 
-  // Molécula + legenda viram a face da frente de um cubo; o copo d'água fica pronto na face seguinte.
-  // Montado antes do giro (tela parada): criar o vidro 3D pesa um instante e não pode atrasar o giro.
-  preparar() {
-    const caixa = this.$(".c2-cena"), leg = this.$(".c2-legenda");
-    if (!caixa || !leg || this.$(".c3-cubo")) return;
-    const P = Palco.el, topo = caixa.offsetTop, H = caixa.offsetHeight;
-    const faixa = document.createRange(); faixa.selectNodeContents(leg);
-    const larguraTexto = faixa.getBoundingClientRect().width;
-    // largura ≥ 1,45 × altura: o enquadramento 3D continua limitado pela altura e a molécula não muda de tamanho
-    const W = Math.round(Math.min(P.clientWidth, Math.max(H * 1.45, larguraTexto + 40)));
-    Palco.adicionar(`
-      <div class="c3-cubo"><div class="c3-giro">
-        <div class="c3-face c3-f1"></div>
-        <div class="c3-face c3-f2" aria-label="Um copo com água"></div>
-      </div></div>`);
-    const cubo = this.$(".c3-cubo"), giro = this.$(".c3-giro"), f1 = this.$(".c3-f1"), f2 = this.$(".c3-f2");
-    Object.assign(cubo.style, { left: `${(P.clientWidth - W) / 2}px`, top: `${topo}px`, width: `${W}px`, height: `${H}px` });
-    f1.style.transform = `translateZ(${W / 2}px)`;
-    f2.style.transform = `rotateY(90deg) translateZ(${W / 2}px)`;
+  // A câmera do laboratório presa ao áudio 3 (Lab.seguir). Até 11s, a combinada; 11 → 12,8s vira para o copo d'água da
+  // bancada da direita (os ângulos andam da combinada para a do copo) e chega a 70 cm dele; 17 → 20,3s aproxima-se da água
+  // até o enquadramento combinado (ZOOM_COPO); 22,3 → 23s atravessa o vidro ("dash": o campo de visão abre, sensação de velocidade)
+  ROTEIRO_LAB: {
+    id: "dialogo3",
+    cam(t, base) {
+      const L = Lab, C = L.COPO, TOPO = .92;
+      const suave = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), acelera = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * x;
+      const mix = (p, q, k) => p + (q - p) * k, mix3 = (p, q, k) => p.map((v, i) => mix(v, q[i], k));
+      const a = suave((t - 11) / 1.8), z = suave((t - 17) / 3.3), d = acelera((t - 22.3) / .7);
+      if (a <= 0) return base;
+      const centro = [C.x, TOPO + .07, C.z], agua = [C.x, TOPO + .05, C.z];
+      const u = L.angulos(L.OLHAR_COPO.pos, L.OLHAR_COPO.alvo), b = L.angulos(base.pos, base.alvo);
+      const perto = L.olhando(centro, u.yaw, u.pitch, .7, 30);
+      if (a < 1) {   // virando: a posição e os ângulos andam juntos (o giro pelo lado mais curto)
+        let dy = u.yaw - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        const yaw = b.yaw + dy * a, pitch = mix(b.pitch, u.pitch, a);
+        const pos = mix3(base.pos, perto.pos, a), f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+        return { pos, alvo: pos.map((v, i) => v + f[i]), fov: mix(base.fov, 30, a) };
+      }
+      // 17 → 20,3s: do "perto" até o fim do zoom combinado (posição e ângulos andam juntos); 22,3 → 23s: o mergulho segue
+      // em frente, atravessando o vidro, e o campo de visão abre
+      const Z = L.ZOOM_COPO, a1 = L.angulos(perto.pos, perto.alvo), a2 = L.angulos(Z.pos, Z.alvo);
+      let dy2 = a2.yaw - a1.yaw; dy2 = Math.atan2(Math.sin(dy2), Math.cos(dy2));
+      const yaw = a1.yaw + dy2 * z, pitch = mix(a1.pitch, a2.pitch, z);
+      const f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+      const pos = mix3(perto.pos, Z.pos, z).map((v, i) => v + f[i] * .42 * d);
+      return { pos, alvo: pos.map((v, i) => v + f[i]), fov: mix(30, Z.fov, z) + 34 * d };
+    }
+  },
 
-    // leva molécula e legenda para a face 1 sem mudar nada do que está na tela
-    const legTopo = leg.offsetTop - topo;
-    caixa.dataset.fixo = "1";
-    f1.append(caixa, leg);
-    Object.assign(caixa.style, { top: "0px", bottom: "auto", height: `${H}px` });
-    leg.style.top = `${legTopo}px`;
+  // 11s: a câmera vira para o copo (ROTEIRO_LAB), até 12,8s; a molécula fica onde estava — no lugar dela na sala, não na
+  // tela: com a câmera virando, ela desliza para fora junto com o laboratório — e some 2s depois. A legenda sai já.
+  // Do 11s em diante o laboratório fica nítido e menos escuro (lab-foco): agora ele é a cena
+  mergulhar() {
+    this.prenderNaSala(this.$(".c2-cena"));
+    document.getElementById("palco").classList.add("lab-foco");
+    const leg = this.$(".c2-legenda"), caixa = this.$(".c2-cena");
+    if (leg) Palco.animar(leg, [{ opacity: 1 }, { opacity: 0 }], { duracao: .4 }).finished.then(() => leg.remove(), () => {});
+    // as letras caídas da definição e do "Exemplo de molécula" (desmoronar) somem: a câmera saiu de onde elas caíram
+    Palco.el.querySelectorAll(".c1-definicao, .c2-exemplo").forEach(el =>
+      Palco.animar(el, [{ opacity: 1 }, { opacity: 0 }], { duracao: .5 }).finished.then(() => { el.style.visibility = "hidden"; }, () => {}));
+    // a molécula fica para trás (presa à sala, ver prenderNaSala) e some 2s depois (12,5 → 13s)
+    if (caixa) Palco.animar(caixa, [{ opacity: 1 }, { opacity: 0 }], { duracao: .5, atraso: 1.5 }).finished.then(() => caixa.remove(), () => {});
+  },
 
-    giro.style.transform = `translateZ(${-W / 2}px)`;
-    this.W = W;
-    Copo.montar(f2);
-    this.prepararQuantico();
+  // um elemento da tela passa a morar num ponto da sala (a 2 m da câmera, na direção em que ele aparece agora): a cada
+  // quadro, enquanto a câmera do laboratório anda, ele vai para onde aquele ponto cai na tela — e muda de tamanho com a
+  // distância. Atrás da câmera, some. (Termina quando o elemento sai do palco.)
+  prenderNaSala(el, D = 2) {
+    const cam = Lab.camera; if (!el || !cam) return;
+    const P = Palco.el.getBoundingClientRect(), r = el.getBoundingClientRect(), T = THREE;
+    const ndc = new T.Vector3(((r.left + r.width / 2 - P.left) / P.width) * 2 - 1, -((r.top + r.height / 2 - P.top) / P.height) * 2 + 1, .5);
+    const ponto = ndc.unproject(cam).sub(cam.position).normalize().multiplyScalar(D).add(cam.position);
+    const x0 = r.left + r.width / 2 - P.left, y0 = r.top + r.height / 2 - P.top, v = new T.Vector3();
+    const quadro = () => {
+      if (!el.isConnected) return;
+      const c = Lab.camera, frente = v.copy(ponto).sub(c.position).dot(c.getWorldDirection(new T.Vector3()));
+      if (frente <= .05) el.style.visibility = "hidden";
+      else {
+        const p = v.copy(ponto).project(c), W = Palco.el.clientWidth, H = Palco.el.clientHeight;
+        el.style.visibility = "";
+        el.style.translate = `${(p.x + 1) / 2 * W - x0}px ${(1 - p.y) / 2 * H - y0}px`;
+        el.style.scale = String(D / frente);
+      }
+      requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
   },
 
   // o mundo quântico já nasce montado (invisível), para não travar o zoom nem o dash
@@ -4590,12 +4715,10 @@ const Cena3 = {
     this.quantum = Quantico.montar(this.$(".c3-quantico"));
   },
 
-  // 16s: "dash" — linhas de velocidade explodem do copo e um clarão cobre a tela (pico em 16,7s)
+  // 22,3s: "dash" — linhas de velocidade explodem do copo (no meio do palco) e um clarão cobre a tela (pico em 23s)
   dash() {
-    const cubo = this.$(".c3-cubo");
-    if (!cubo) return;
     Vibra.tocar("mergulhoAgua");
-    cubo.insertAdjacentHTML("beforeend", `<div class="c3-dash"></div>`);
+    Palco.adicionar(`<div class="c3-dash" style="width:150%;z-index:3"></div>`);
     Palco.adicionar(`<div class="c3-flash"></div>`);
     Palco.animar(this.$(".c3-dash"), [
       { opacity: 0, transform: "scale(.35) rotate(0deg)" },
@@ -4606,15 +4729,17 @@ const Cena3 = {
       { duracao: 1.2, easing: "ease-in-out" });
   },
 
-  // 16,7s: sob o clarão, surge o mundo quântico; as cenas antigas (cubo) são descartadas
+  // 23s: sob o clarão, surge o mundo quântico (ele cobre o laboratório); o rastro do mergulho é descartado
   quantico() {
     if (!this.$(".c3-quantico")) this.prepararQuantico();
     const q = this.$(".c3-quantico");
     q.classList.add("ativo");
     this.textosSubstancia();                   // troca feita sob o clarão: ao clarear, a tela já fala de substância
     if (this.quantum) this.quantum.visivel = true;
-    const cubo = this.$(".c3-cubo");
-    Palco.animar(q, [{ opacity: 0 }, { opacity: 1 }], { duracao: .25 }).finished.then(() => cubo && cubo.remove(), () => {});
+    Palco.animar(q, [{ opacity: 0 }, { opacity: 1 }], { duracao: .25 }).finished.then(() => {
+      const d = this.$(".c3-dash"); if (d) d.remove();
+      document.getElementById("palco").classList.remove("lab-foco");
+    }, () => {});
   },
 
   // tela final da narração 3 (para quem pula direto para a narração seguinte)
@@ -4628,6 +4753,7 @@ const Cena3 = {
   // dentro da substância: novo título e nova definição, nos mesmos lugares
   textosSubstancia() {
     const titulo = this.$(".c0-titulo"), frase = this.$(".c3-frase");
+    [titulo, frase].forEach(el => { if (el) el.style.translate = ""; });   // (o ajuste do áudio 3 era só para o copo)
     if (titulo) {
       // do mesmo tamanho do "Moléculas" (no tablet, o padrão_título); se não couber numa linha (celular), a letra diminui só o necessário
       titulo.classList.remove("digita"); titulo.classList.add("tit-mol");
@@ -4640,19 +4766,6 @@ const Cena3 = {
     if (frase) { frase.classList.remove("digita"); Palco.letras(frase, "É formada por aglomerados de moléculas idênticas"); }
   },
 
-  // gira o cubo: a molécula sai pela esquerda e o copo entra
-  cubo() {
-    if (!this.$(".c3-cubo")) this.preparar();
-    const giro = this.$(".c3-giro"), f1 = this.$(".c3-f1"), f2 = this.$(".c3-f2");
-    if (!giro) return;
-    const z = `translateZ(${-this.W / 2}px)`, easing = "cubic-bezier(.65,0,.35,1)";
-    Palco.animar(f1, [{ backgroundColor: "rgba(20,33,52,0)", borderColor: "rgba(163,219,247,0)" },
-                      { backgroundColor: "rgba(20,33,52,.92)", borderColor: "rgba(163,219,247,.2)" }], { duracao: .3 });
-    Palco.animar(giro, [{ transform: `${z} rotateY(0deg)` }, { transform: `${z} rotateY(-90deg)` }], { duracao: 1.2, atraso: .3, easing });
-    somCubo(.3);
-    Palco.animar(f1, [{ filter: "brightness(1)" }, { filter: "brightness(.35)" }], { duracao: 1.2, atraso: .3, easing });
-    Palco.animar(f2, [{ filter: "brightness(.35)" }, { filter: "brightness(1)" }], { duracao: 1.2, atraso: .3, easing });
-  }
 };
 
 /* ---------- Copo d'água 3D (vidro e água com refração real, luz de estúdio) ---------- */
@@ -5423,6 +5536,31 @@ const Cena4R = {
     const caixa = this.$(".c5-copo");
     caixa.style.top = frase ? `${frase.offsetTop + frase.offsetHeight + 6}px` : "28%";
     this.ctx = Copo.montar(caixa, this.criarRoteiro(id));
+    if (this.ctx) Lab.seguir(this.roteiroLab());
+  },
+
+  // o copo desta cena está no laboratório: a câmera da sala copia, quadro a quadro, a câmera da cena do copo — passada
+  // para a sala, com a base do copo no tampo da bancada da direita (onde fica o copo do áudio 3, que some) e na escala
+  // dele (o copo da cena tem 2,72 de altura; o da sala, 14 cm). O palco é uma janela maior em volta da caixa da cena
+  // (setViewOffset): o que está fora da caixa continua a mesma sala. Vale na 4R, na 4W e no quiz (5), que segue com o copo
+  roteiroLab() {
+    const ctx = this.ctx;
+    return {
+      ids: ["dialogo4R", "dialogo4W", "dialogo5"], foco: true, semCopo: true,
+      vale: () => ctx.caixa.isConnected,
+      cam(t, base) {
+        const T = THREE, P = Lab.palco.getBoundingClientRect(), R = ctx.caixa.getBoundingClientRect();
+        if (!R.width || !R.height) return base;
+        const C = Lab.COPO, s = .14 / 2.72, u = Lab.angulos(Lab.OLHAR_COPO.pos, Lab.OLHAR_COPO.alvo), eixo = new T.Vector3(0, 1, 0);
+        const sala = v => v.clone().sub(new T.Vector3(ctx.gx || 0, 0, 0)).multiplyScalar(s).applyAxisAngle(eixo, -u.yaw).add(new T.Vector3(C.x, .92, C.z));
+        const cam = ctx.camera, dir = new T.Vector3(); cam.getWorldDirection(dir);
+        const pos = sala(cam.position), f = dir.applyAxisAngle(eixo, -u.yaw);
+        const r = v => Math.round(v * 1e4) / 1e4;
+        return { pos: [pos.x, pos.y, pos.z].map(r), alvo: [pos.x + f.x, pos.y + f.y, pos.z + f.z].map(r), fov: r(cam.fov),
+                 aspect: R.width / R.height,   // (a sala começa dentro da borda do palco: clientLeft/Top)
+                 vista: [R.width, R.height, P.left + Lab.palco.clientLeft - R.left, P.top + Lab.palco.clientTop - R.top, Lab.palco.clientWidth, Lab.palco.clientHeight].map(Math.round) };
+      }
+    };
   },
 
   // câmera e molécula presas ao tempo do áudio da narração (4R ou 4W)
@@ -5430,6 +5568,7 @@ const Cena4R = {
     const tempo = this.TEMPOS[id];
     return {
     indice: NARRACOES.findIndex(n => n.id === id),
+    semFundo: true,   // (sem o estúdio: o copo está na bancada do laboratório — ver roteiroLab)
     montar(ctx) {
       const T = ctx.THREE, mat = cor => new T.MeshPhysicalMaterial({ color: cor, roughness: .3, clearcoat: .7, clearcoatRoughness: .18 });
       const halo = new T.SpriteMaterial({ map: Quantico.textura([[0, "rgba(163,219,247,.55)"], [.45, "rgba(163,219,247,.14)"], [1, "rgba(163,219,247,0)"]]),
@@ -9069,7 +9208,6 @@ const Cena133 = {
          livreCS2: { lados: ["meio", "esq", "dir"], ponta: "S", pontas: ["S", "S"], primeiro: "C" },
          livreCH2O: { lados: ["meio", "cima", "esq", "dir"], ponta: "H", pontas: ["O", "H", "H"], primeiro: "C" },
          livreCCl4: { lados: ["meio", "cima", "dir", "baixo", "esq"], ponta: "Cl", pontas: ["Cl", "Cl", "Cl", "Cl"], primeiro: "C" },
-         livreSiO2: { lados: ["meio", "esq", "dir"], ponta: "O", pontas: ["O", "O"], primeiro: "Si" },
          livrePH3: { lados: ["meio", "esq", "dir", "baixo"], ponta: "H", pontas: ["H", "H", "H"], primeiro: "P" },
          livreO3: { lados: ["meio", "esq", "dir"], ponta: "O", pontas: ["O", "O"], primeiro: "O", angulo: 117 } },   // (angulo: a geometria angular — o O₃, 117° entre as ligações)   // (livreHCN: as pontas são diferentes)         // (so3: o S no meio, um O à esquerda, um embaixo e um à direita)
   mol: "metano",
@@ -9115,7 +9253,7 @@ const Cena133 = {
     // (o HCN: as bolas 20% maiores, na mesma proporção entre elas; os contornos acompanham. No tablet e no Chromebook, os
     //  contornos — e a molécula montada neles — 31px mais altos e 2px à direita: ajuste da professora, alinhados entre si)
     let ajX = 0, ajY = 0;
-    const linear = ["livreHCN", "livreH2S", "livreCS2", "livreSiO2", "livreO3"].includes(this.mol);   // (os livres em linha: o HCN e os parecidos com ele)
+    const linear = ["livreHCN", "livreH2S", "livreCS2", "livreO3"].includes(this.mol);   // (os livres em linha: o HCN e os parecidos com ele)
     if (linear && noTablet()) { ajX = W * .002; ajY = H * -.069; }
     if (this.mol === "livreNF3" && noTablet()) { ajX = W * .001; ajY = H * -.042; }   // (o NF₃: contornos e molécula 19px mais altos)
     // (os exemplos livres com pontas grandes — F, O, Cl —, em cruz: as ligações 15% mais compridas; as bolas quase se encostavam)
@@ -9134,7 +9272,7 @@ const Cena133 = {
     if (celular && this.mol === "livreNF3") { esc = 1.351; mx = W * .002; my = H * -.012; }   // (o NF₃: 35% maior e 8px mais alto)
     if (celular && this.mol === "livreCH2O") esc = 1.15;   // (o CH₂O: os átomos 15% maiores)
     // (ajustes da professora no celular, medidos na molécula montada: o tamanho de cada uma, crescendo em volta do meio do palco)
-    const ESC_CEL = { livreCCl4: 1.23, livreCS2: 1.265, livreHCN: 1.258, livreSiO2: 1.25, livrePH3: 1.15 * 1.416, livreO3: 1.291 };
+    const ESC_CEL = { livreCCl4: 1.23, livreCS2: 1.265, livreHCN: 1.258, livrePH3: 1.15 * 1.416, livreO3: 1.291 };
     if (celular && ESC_CEL[this.mol]) esc = ESC_CEL[this.mol];
     if (celular && this.mol === "livreHCN") { mx = -4; my = -4; }   // (o HCN: 4px para a esquerda e para cima)
     if (esc !== 1) { RC *= esc; RH *= esc; D *= esc; }
@@ -11911,9 +12049,6 @@ const ModoLivre = {
     hcn:    { narr: "dialogo16", formula: "HCN", letra: k => k < 1 ? "H" : k < 5 ? "C" : "N", montagem: "livreHCN", semPop: true,
               html: `<span class="c12-l" data-l="H">H</span><span class="c12-l" data-l="C">C</span><span class="c12-l" data-l="N">N</span>`, fams: [["H", "1A"], ["C", "4A"], ["N", "5A"]], opcoes: [8, 10, 12],
               certo: { n: 10, meio: "C", pontas: ["H", "N"], porPonta: { H: { lig: 1, pares: 0 }, N: { lig: 3, pares: 1 } }, paresMeio: 0 } },
-    sio2:   { semPop: true, montagem: "livreSiO2", letra: k => k < 4 ? "Si" : "O",
-              html: `<span class="c12-l" data-l="Si">Si</span><span class="c12-l" data-l="O">O</span><sub class="c12-l" data-l="2">2</sub>`, fams: [["Si", "4A"], ["O", "6A"]], opcoes: [14, 16, 18],
-              certo: { n: 16, meio: "Si", pontas: ["O", "O"], porPonta: { O: { lig: 2, pares: 2 } }, paresMeio: 0 } },
     ph3:    { semPop: true, montagem: "livrePH3", letra: k => k < 5 ? "P" : "H",
               html: `<span class="c12-l" data-l="P">P</span><span class="c12-l" data-l="H">H</span><sub class="c12-l" data-l="3">3</sub>`, fams: [["P", "5A"], ["H", "1A"]], opcoes: [6, 8, 10],
               certo: { n: 8, meio: "P", pontas: ["H", "H", "H"], porPonta: { H: { lig: 1, pares: 0 } }, paresMeio: 1 } },
@@ -11939,8 +12074,8 @@ const ModoLivre = {
               certo: { n: 32, meio: "C", pontas: ["Cl", "Cl", "Cl", "Cl"], porPonta: { Cl: { lig: 1, pares: 3 } }, paresMeio: 0 } }
   },
   // a ordem dos exemplos livres; os elogios (revezando) e os sons de passagem
-  SEQ: ["h2s", "nf3", "ccl4", "cs2", "hcn", "sio2", "ph3", "o3", "ch2o"],   // (a ordem)
-  TITULOS: { hcn: "A molécula de HCN", sio2: "A molécula de SiO₂", ph3: "A molécula de PH₃", o3: "A molécula de O₃", nf3: "A molécula de NF₃", h2s: "A molécula de H₂S", cs2: "A molécula de CS₂", ch2o: "A molécula de CH₂O", ccl4: "A molécula de CCl₄" },
+  SEQ: ["h2s", "nf3", "ccl4", "cs2", "hcn", "ph3", "o3", "ch2o"],   // (a ordem)
+  TITULOS: { hcn: "A molécula de HCN", ph3: "A molécula de PH₃", o3: "A molécula de O₃", nf3: "A molécula de NF₃", h2s: "A molécula de H₂S", cs2: "A molécula de CS₂", ch2o: "A molécula de CH₂O", ccl4: "A molécula de CCl₄" },
   // pelo sumário: a tela do exemplo, direto (sem áudio — o Player fica no fim do 16)
   abrirExemplo(mol) {
     const i = NARRACOES.findIndex(n => n.id === "dialogo16A");
@@ -13364,7 +13499,7 @@ const CartaoNota = {
 };
 const PontosLivre = {
   PESO: { total: 2, esq: 3, el: 5 },
-  NOMES: { hcn: "HCN", nf3: "NF₃", h2s: "H₂S", cs2: "CS₂", ch2o: "CH₂O", ccl4: "CCl₄", sio2: "SiO₂", ph3: "PH₃", o3: "O₃" },
+  NOMES: { hcn: "HCN", nf3: "NF₃", h2s: "H₂S", cs2: "CS₂", ch2o: "CH₂O", ccl4: "CCl₄", ph3: "PH₃", o3: "O₃" },
   ex: {}, atual: null,
   // um exemplo começa (a pergunta do total aparece): os pontos dele voltam ao máximo
   iniciar(mol) { this.ex[mol] = { ...this.PESO, fim: false }; this.atual = mol; },
@@ -13693,6 +13828,21 @@ const Lupa = {
     // arrastar a lupa não conta como toque no recipiente; um toque nela (sem arrastar), conta — a molécula salta
     // (o toque na lupa guarda onde ela está: a molécula sai de dentro dela, não do recipiente)
     lupa.addEventListener("click", e => { if (andou > 6) { e.stopPropagation(); return; } caixa.dataset.lupaX = pos.x; caixa.dataset.lupaY = pos.y; });
+    // a mãozinha mostra que a lupa se move: de novo a cada 4s, até a pessoa tocar numa lupa (daí não volta mais, em nenhuma)
+    if (!this.dicaVista) {
+      const base = { x: pos.x, y: pos.y }, lim = (v, a, b) => Math.min(b, Math.max(a, v));
+      const dica = dicaMaoLupa({
+        onde: caixa, centro: () => [base.x, base.y], raio: () => d / 2,
+        mover: (x, y) => {
+          pos.x = lim(base.x + x, area.x0, area.x1); pos.y = lim(base.y + y, area.y0, area.y1); colocar();
+          return [pos.x - base.x, pos.y - base.y];
+        },
+        amplitude: () => [d * .55, d * .3], pausa: 4,
+        vale: () => lupa.isConnected && !this.dicaVista && !(typeof Demo !== "undefined" && Demo.ativo)
+      });
+      setTimeout(() => dica.iniciar(), 900);   // (depois que a lupa termina de entrar)
+      lupa.addEventListener("pointerdown", e => { if (e.isTrusted) { this.dicaVista = true; dica.parar(); } });
+    }
     // a lente mostra o pedaço do "campo" de moléculas (do tamanho da área) que está embaixo dela
     this.animar(lupa.querySelector("canvas"), d, { w: area.x1 - area.x0 + d, h: area.y1 - area.y0 + d },
       () => ({ x: pos.x - d / 2 - area.x0 + d / 2, y: pos.y - d / 2 - area.y0 + d / 2 }), tipo);
@@ -14164,6 +14314,538 @@ function mostrarTela(tela) {
   });
 }
 
+/* ---------- O laboratório de fundo do palco (3D) ----------
+   Dentro da borda do palco, atrás de tudo: a sala do laboratório — a bancada da frente (onde as cenas acontecem), a
+   bancada do fundo com as vidrarias e os equipamentos, o quadro branco, a prateleira de reagentes, a tabela periódica,
+   a capela e o relógio. A sala é parada: é desenhada uma vez (e de novo quando o palco muda de tamanho) e copiada para
+   um canvas comum; o WebGL é liberado logo depois, para não somar com os das cenas.
+   No editor (segurar a versão), a câmera se move: "🎥" na barra, ou o Ctrl no computador. Arrastar (um ou dois dedos,
+   ou Ctrl + arrastar) leva a câmera para os lados e para cima/baixo; a pinça (ou Ctrl + rodinha) a leva para a
+   frente/trás. A posição aparece no canto do palco e vai no relatório ("Copiar"). */
+const Lab = {
+  // a câmera combinada: onde ela está (pos), para onde olha (alvo) e o ângulo de visão vertical (fov) — tela deitada e em pé
+  CAM: {
+    deitada: { pos: [0, 1.55, 2.6], alvo: [0, 1.15, -1], fov: 45 },
+    retrato: { pos: [0, 1.7, 3.4], alvo: [0, 1.2, -1], fov: 60 }
+  },
+  // o copo d'água da bancada da direita (a base dele, no tampo) e de onde a câmera olha para ele (a direção combinada no áudio 3)
+  COPO: { x: 3.62, z: 2.9 },
+  OLHAR_COPO: { pos: [-0.005, 1.25, 2.664], alvo: [3.614, 1.091, 2.904] },
+  // o fim do zoom na água (áudio 3, 20,3s): combinado no editor (relatório de 20,4s)
+  ZOOM_COPO: { pos: [3.203, 0.959, 2.878], alvo: [4.189, 1.116, 2.934], fov: 30 },
+  toques: new Map(), modoCam: false, editando: false, mexeu: false, rot: null,
+  iniciar() {
+    this.canvas = document.getElementById("labFundo"); this.palco = document.getElementById("palco");
+    if (!this.canvas || typeof THREE === "undefined") return;
+    this.cam = JSON.parse(JSON.stringify(this.CAM));
+    this.hudEl = document.createElement("div"); this.hudEl.className = "lab-hud"; this.palco.appendChild(this.hudEl);
+    // (o palco mudou de tamanho — girou o aparelho, a janela —: desenha de novo)
+    if (window.ResizeObserver) new ResizeObserver(() => this.agendar()).observe(this.palco);
+    setTimeout(() => this.desenhar(), 400);   // (depois que o app abre: a montagem da sala não atrasa a capa)
+  },
+  ori() { return this.palco.clientWidth >= this.palco.clientHeight ? "deitada" : "retrato"; },
+  agendar() { clearTimeout(this.tAgenda); this.tAgenda = setTimeout(() => this.desenhar(), 150); },
+  redesenhar() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.desenhar(); }); },
+  desenhar() {
+    const W = this.palco.clientWidth, H = this.palco.clientHeight; if (!W || !H) return;
+    if (!this.cena) this.montar();
+    if (!this.renderer) {
+      try { this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { console.warn("lab sem WebGL", e); return; }   // (alpha: o copo à parte, sobre transparente)
+      const r = this.renderer;
+      r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .7;
+      r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+      r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;   // (a sala não se mexe: a sombra é feita uma vez)
+      // o vidro e a água do copo refletem o estúdio (como no Copo); o reflexo é do WebGL, então é feito de novo a cada um
+      if (this.copoMats) { const env = Copo.estudio(r); this.copoMats.forEach(m => { m.envMap = env; m.needsUpdate = true; }); }
+      // a água reflete o próprio laboratório: a sala fotografada em volta do copo (sem o copo), uma vez por WebGL
+      if (this.aguaCopo) {
+        const pm = new THREE.PMREMGenerator(r), C = this.COPO, g = this.copoGrupo, vis = g.visible;
+        g.visible = false; this.cena.position.set(-C.x, -1, -C.z); this.cena.updateMatrixWorld(true);
+        const env = pm.fromScene(this.cena, .01, .05, 30).texture;
+        this.cena.position.set(0, 0, 0); this.cena.updateMatrixWorld(true); g.visible = vis; pm.dispose();
+        this.aguaCopo.material.envMap = env; this.aguaCopo.material.needsUpdate = true;
+        r.shadowMap.needsUpdate = true;
+      }
+    }
+    // (seguindo um áudio — roteiro —, a câmera vem dele; senão, a combinada)
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), base = this.cam[this.ori()], c = this.livre || (this.rot ? this.rot.cam(this.tRot, base) : base), cam = this.camera;
+    this.renderer.setPixelRatio(dpr); this.renderer.setSize(W, H, false);
+    // (c.vista: a câmera de outra cena 3D copiada para a sala — o palco é uma janela maior em volta da caixa dela)
+    if (c.vista) { cam.aspect = c.aspect; cam.setViewOffset(...c.vista); } else { cam.aspect = W / H; cam.clearViewOffset(); }
+    cam.fov = c.fov; cam.position.set(...c.pos); cam.lookAt(...c.alvo); cam.updateProjectionMatrix();
+    // copiado para um canvas do palco na mesma hora (o WebGL não guarda o quadro depois)
+    const fonte = this.renderer.domElement, copiar = cv => {
+      if (cv.width !== fonte.width || cv.height !== fonte.height) { cv.width = fonte.width; cv.height = fonte.height; }
+      const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(fonte, 0, 0);
+    };
+    // seguindo um roteiro com o copo da sala na tela (áudio 3), o copo vai numa camada à parte, por cima do desfoque e do
+    // véu (que ficam só para a sala): a sala é desenhada nítida, COM o copo — a água refrata a sala de verdade — e dela
+    // fica só o pedaço do copo, recortado pela silhueta dele. (Na cena que tem o próprio copo — semCopo —, ele some.)
+    const g = this.copoGrupo, comCopo = !!(g && !(this.rot && this.rot.semCopo));
+    let separar = comCopo && !!this.rot && !!this.vidroCopo;
+    if (separar) {   // (fora do quadro, não precisa: antes da virada o copo está atrás da câmera)
+      cam.updateMatrixWorld();
+      const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      separar = fr.intersectsSphere(new THREE.Sphere(new THREE.Vector3(this.COPO.x, .99, this.COPO.z), .12));
+    }
+    if (g) { g.visible = comCopo; if (this.vidroCopo) this.vidroCopo.visible = this.aguaCopo.visible = !separar; }
+    this.renderer.render(this.cena, cam);
+    const cv = this.canvas; copiar(cv);
+    const cc = document.getElementById("labCopo");
+    if (separar && cc) {
+      const r = this.renderer;
+      this.vidroCopo.visible = this.aguaCopo.visible = true;
+      r.render(this.cena, cam); copiar(cc);                              // 1) a sala nítida, com o copo de verdade
+      if (!this.cenaCopo) this.cenaCopo = new THREE.Scene();             // 2) a silhueta do copo, em branco, sobre transparente
+      this.sombraCopo.visible = this.causticaCopo.visible = false;
+      this.cena.remove(g); this.cenaCopo.add(g); this.cenaCopo.overrideMaterial = this.mascaraCopo;
+      r.setClearColor(0x000000, 0); r.render(this.cenaCopo, cam);
+      this.cenaCopo.overrideMaterial = null; this.cenaCopo.remove(g); this.cena.add(g);
+      this.sombraCopo.visible = this.causticaCopo.visible = true;
+      const q = cc.getContext("2d");                                     // 3) fica só o que está dentro da silhueta
+      q.globalCompositeOperation = "destination-in"; q.drawImage(fonte, 0, 0); q.globalCompositeOperation = "source-over";
+      this.copoNaTela = true;
+    } else if (cc && this.copoNaTela) { cc.getContext("2d").clearRect(0, 0, cc.width, cc.height); this.copoNaTela = false; }
+    cv.classList.add("pronto"); this.palco.classList.add("com-lab");
+    this.hud();
+    clearTimeout(this.tSolta);
+    if (!this.editando && !this.rot) this.tSolta = setTimeout(() => this.soltar(), 1500);
+  },
+  // a câmera presa ao áudio de uma narração: rot = { id (ou ids), cam(t, base) → { pos, alvo, fov, (aspect, vista) },
+  // vale() (opcional: enquanto a cena dela existir), foco (o lab nítido e menos escuro), semCopo (esconde o copo da sala) }.
+  // A cada quadro, se a câmera mudou, a sala é desenhada de novo; saindo dali, ela volta à combinada (e o WebGL é liberado)
+  seguir(rot) {
+    cancelAnimationFrame(this.rafRot);
+    this.rot = rot; this.tRot = 0; let ultima = "";
+    if (rot.foco) this.palco.classList.add("lab-foco");
+    const quadro = () => {
+      const n = NARRACOES[Player.indice];
+      if (this.rot !== rot || !n || !(rot.ids ? rot.ids.includes(n.id) : n.id === rot.id) || (rot.vale && !rot.vale())) {
+        if (this.rot === rot) { this.rot = null; this.palco.classList.remove("lab-foco"); this.desenhar(); }
+        this.rafRot = 0; return;
+      }
+      if (Player.fonte) this.tRot = Player.fonte.currentTime;
+      const W = this.palco.clientWidth, H = this.palco.clientHeight;
+      const chave = JSON.stringify(this.livre || rot.cam(this.tRot, this.cam[this.ori()])) + W + "x" + H;
+      if (chave !== ultima) { ultima = chave; this.desenhar(); }
+      this.rafRot = requestAnimationFrame(quadro);
+    };
+    this.rafRot = requestAnimationFrame(quadro);
+  },
+  // ajudas dos roteiros: a direção (ângulos) de uma câmera e a câmera de volta a partir deles
+  angulos(pos, alvo) {
+    const d = alvo.map((v, i) => v - pos[i]), r = Math.hypot(...d);
+    return { yaw: Math.atan2(d[0], -d[2]), pitch: Math.asin(d[1] / r), r };
+  },
+  // a câmera a "dist" do ponto, olhando para ele de frente, na direção dos ângulos
+  olhando(ponto, yaw, pitch, dist, fov) {
+    const f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+    const pos = ponto.map((v, i) => v - f[i] * dist);
+    return { pos, alvo: pos.map((v, i) => v + f[i]), fov };   // (o alvo vai à frente: vale também depois de passar do ponto, no mergulho)
+  },
+  // libera o WebGL (a sala fica no canvas comum; o próximo desenho cria outro)
+  soltar() {
+    if (!this.renderer || this.rot) return;   // (seguindo um áudio, o WebGL fica)
+    this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) {}
+    this.renderer = null;
+  },
+
+  // ---- a câmera, no editor ----
+  // a câmera que o editor move: a livre (no meio de um roteiro) ou a combinada desta tela
+  ed() { return this.livre || this.cam[this.ori()]; },
+  editor(on) {
+    this.editando = on; this.toques.clear();
+    if (on && this.rot && JSON.stringify(this.rot.cam(this.tRot, this.cam[this.ori()])) !== JSON.stringify(this.cam[this.ori()])) {   // (antes do roteiro mexer, vale a combinada)
+      // no meio de um roteiro (ex.: o copo do áudio 3), a câmera dele naquele segundo vira a câmera livre do editor;
+      // o relatório diz o segundo e a posição, para virar o roteiro. Fechando o editor, o roteiro volta a mandar
+      this.livre = JSON.parse(JSON.stringify(this.rot.cam(this.tRot, this.cam[this.ori()])));
+      this.livreT = this.tRot; this.livreId = this.rot.id; this.livreMexeu = false; this.livreRel = "";
+    }
+    if (!on) {
+      this.modoCam = false; const b = document.querySelector('[data-dev="camera"]'); if (b) b.classList.remove("ativo");
+      if (this.livre) { this.livreRel = this.textoLivre(); this.livre = null; this.redesenhar(); }
+    }
+    this.hud();
+    if (this.canvas && this.canvas.classList.contains("pronto")) { if (on) clearTimeout(this.tSolta); else this.tSolta = setTimeout(() => this.soltar(), 1500); }
+  },
+  alternarCamera() {
+    this.modoCam = !this.modoCam;
+    const b = document.querySelector('[data-dev="camera"]'); if (b) b.classList.toggle("ativo", this.modoCam);
+    if (Dev.camada) Dev.camada.classList.toggle("cam", this.modoCam);
+    Dev.aviso(this.modoCam ? "Câmera: arraste para mover · pinça para frente/trás" : "Câmera desligada");
+    this.hud();
+  },
+  hud() {
+    if (!this.hudEl) return;
+    this.hudEl.classList.toggle("on", this.editando);
+    if (!this.editando) return;
+    const c = this.ed(), f = v => v.map(n => n.toFixed(2)).join("  ");
+    const nome = this.livre ? `câmera livre (${this.livreId}, ${this.livreT.toFixed(1)}s)` : `câmera (${this.ori()})`;
+    this.hudEl.textContent = `${nome}\nposição  ${f(c.pos)}\nolha p/   ${f(c.alvo)}\nfov ${c.fov}°`
+      + "\narrastar no vazio (ou com 🎥): girar\ndois dedos ou Ctrl+arrastar: mover\npinça ou Ctrl+rodinha: frente/trás";
+  },
+  vetores(c) {
+    const T = THREE, p = new T.Vector3(...c.pos), a = new T.Vector3(...c.alvo), f = a.clone().sub(p).normalize();
+    const dir = new T.Vector3().crossVectors(f, new T.Vector3(0, 1, 0)).normalize(), cima = new T.Vector3().crossVectors(dir, f).normalize();
+    return { p, a, f, dir, cima };
+  },
+  guardar(c, p, a) {
+    const r = v => Math.round(v * 1000) / 1000;
+    c.pos = [r(p.x), r(p.y), r(p.z)]; c.alvo = [r(a.x), r(a.y), r(a.z)];
+    if (c === this.livre) this.livreMexeu = true; else this.mexeu = true;
+    this.redesenhar();
+  },
+  // arrastar (px na tela): a sala acompanha o dedo — a câmera e o ponto para onde ela olha andam juntos
+  pan(dx, dy) {
+    const c = this.ed(), v = this.vetores(c);
+    const k = 2 * v.a.distanceTo(v.p) * Math.tan(c.fov * Math.PI / 360) / (this.palco.clientHeight || 1);
+    const d = v.dir.multiplyScalar(-dx * k).add(v.cima.multiplyScalar(dy * k));
+    this.guardar(c, v.p.add(d), v.a.add(d));
+  },
+  // para a frente (m > 0) ou para trás, na direção em que ela olha
+  frente(m) {
+    const c = this.ed(), v = this.vetores(c), d = v.f.multiplyScalar(this.livre ? m * .3 : m);   // (de perto, na câmera livre: passos menores)
+    this.guardar(c, v.p.add(d), v.a.add(d));
+  },
+  // girar (px na tela): a câmera fica no lugar e vira a cabeça — para os lados e para cima/baixo (a sala acompanha o dedo)
+  girar(dx, dy) {
+    const c = this.ed(), v = this.vetores(c), d = v.a.clone().sub(v.p), r = d.length(), K = .004;
+    const yaw = Math.atan2(d.x, -d.z) - dx * K;
+    const pitch = Math.max(-1.4, Math.min(1.4, Math.asin(Math.max(-1, Math.min(1, d.y / r))) + dy * K));
+    const a = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(r).add(v.p);
+    this.guardar(c, v.p, a);
+  },
+  // um toque para a câmera? (vazio: não há texto nem molécula embaixo do dedo — arrastar ali gira a câmera)
+  // um dedo: gira (com o Ctrl, no computador: move para os lados/cima); dois dedos: movem e fazem a pinça (frente/trás)
+  pega(e, vazio = false) {
+    if (!this.editando || !(this.modoCam || e.ctrlKey || vazio || this.toques.size)) return false;
+    this.toques.set(e.pointerId, { x: e.clientX, y: e.clientY, mover: e.ctrlKey });
+    return true;
+  },
+  move(e) {
+    const t = this.toques.get(e.pointerId); if (!t) return false;
+    if (this.toques.size === 1) {
+      if (t.mover) this.pan(e.clientX - t.x, e.clientY - t.y); else this.girar(e.clientX - t.x, e.clientY - t.y);
+      t.x = e.clientX; t.y = e.clientY; return true;
+    }
+    // dois dedos: o meio deles anda (para os lados/cima) e a distância entre eles muda (frente/trás)
+    const [a, b] = [...this.toques.values()];
+    const m0 = [(a.x + b.x) / 2, (a.y + b.y) / 2], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+    t.x = e.clientX; t.y = e.clientY;
+    const m1 = [(a.x + b.x) / 2, (a.y + b.y) / 2], d1 = Math.hypot(a.x - b.x, a.y - b.y);
+    this.pan(m1[0] - m0[0], m1[1] - m0[1]); this.frente((d1 - d0) * .006);
+    return true;
+  },
+  solta(e) { return this.toques.delete(e.pointerId); },
+  roda(e) {
+    if (!this.editando || !(this.modoCam || e.ctrlKey)) return false;
+    this.frente(-Math.max(-120, Math.min(120, e.deltaY)) * .002);
+    return true;
+  },
+  // a câmera livre mexida (no meio de um roteiro): em que áudio e segundo, e onde ela ficou
+  textoLivre() {
+    if (!this.livre || !this.livreMexeu) return "";
+    const f = v => v.map(n => n.toFixed(3)).join(", "), c = this.livre;
+    return `Câmera do laboratório no roteiro (${this.livreId}, áudio em ${this.livreT.toFixed(1)}s, tela ${this.ori()}):\n`
+      + `   posição [${f(c.pos)}] · olha para [${f(c.alvo)}] · fov ${c.fov}`;
+  },
+  relatorio() {
+    const f = v => v.map(n => n.toFixed(3)).join(", "), livre = this.livre ? this.textoLivre() : this.livreRel || "";
+    const base = !this.mexeu ? "" : ["Câmera do laboratório:"].concat(["deitada", "retrato"].filter(o => JSON.stringify(this.cam[o]) !== JSON.stringify(this.CAM[o]))
+      .map(o => `   tela ${o}: posição [${f(this.cam[o].pos)}] · olha para [${f(this.cam[o].alvo)}] · fov ${this.cam[o].fov}`)).join("\n");
+    return [base, livre].filter(Boolean).join("\n");
+  },
+
+  // ---- a sala (unidades: metros; o chão em y = 0, a parede do fundo em z = -2.6) ----
+  montar() {
+    const T = THREE, cena = this.cena = new T.Scene();
+    cena.background = new T.Color(0x0e1624);
+    cena.fog = new T.Fog(0x0e1624, 7, 14);
+    this.camera = new T.PerspectiveCamera(45, 1, .05, 40);
+    const M = (cor, rug = .8, met = 0, extra = {}) => new T.MeshStandardMaterial({ color: cor, roughness: rug, metalness: met, ...extra });
+    const por = (geo, mat, x, y, z, pai = cena, sombra = true) => {
+      const m = new T.Mesh(geo, mat); m.position.set(x, y, z);
+      if (sombra) { m.castShadow = true; m.receiveShadow = true; }
+      pai.add(m); return m;
+    };
+    const caixa = (w, h, d, mat, x, y, z, pai) => por(new T.BoxGeometry(w, h, d), mat, x, y, z, pai);
+    const cil = (rt, rb, h, mat, x, y, z, pai, seg = 28) => por(new T.CylinderGeometry(rt, rb, h, seg), mat, x, y, z, pai);   // (y: o meio)
+    const torno = (pts, mat, x, y, z, pai, sombra) => por(new T.LatheGeometry(pts.map(([r, h]) => new T.Vector2(r, h)), 40), mat, x, y, z, pai, sombra);
+    const vidro = new T.MeshPhysicalMaterial({ color: 0xd8f1ff, roughness: .06, metalness: 0, transparent: true, opacity: .3,
+      side: T.DoubleSide, depthWrite: false, clearcoat: 1, clearcoatRoughness: .1 });
+    const liquido = cor => M(cor, .25, 0, { transparent: true, opacity: .82, emissive: cor, emissiveIntensity: .2 });
+    const metal = M(0xb9c3cf, .35, .8), escuro = M(0x1a1f27, .5, .2), branco = M(0xe9edf2, .45);
+    const textura = (w, h, pinta) => {
+      const c = document.createElement("canvas"); c.width = w; c.height = h; pinta(c.getContext("2d"), w, h);
+      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+    };
+    const TOPO = .92;   // a altura das bancadas
+
+    // ── a sala: chão de placas, paredes e o teto com as luminárias
+    const chaoTex = textura(256, 256, (g, w, h) => {
+      g.fillStyle = "#1c2431"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 4; g.strokeRect(0, 0, w, h);
+      g.fillStyle = "rgba(163,219,247,.03)"; g.fillRect(8, 8, w - 16, h - 16);
+    });
+    chaoTex.wrapS = chaoTex.wrapT = T.RepeatWrapping; chaoTex.repeat.set(16, 14);
+    const chao = por(new T.PlaneGeometry(12, 10.5), M(0xffffff, .85, 0, { map: chaoTex }), 0, 0, -.5);
+    chao.rotation.x = -Math.PI / 2;
+    const fundo = por(new T.PlaneGeometry(12, 4.4), M(0x1a2638, .95), 0, 2.2, -2.6);
+    caixa(12, .9, .02, M(0x1d2a3d, .9), 0, .45, -2.59);   // (a faixa de baixo da parede, mais escura)
+    for (const s of [-1, 1]) { const p = por(new T.PlaneGeometry(10.5, 4.4), M(0x1e2c41, .95), s * 4.8, 2.2, -.5, cena, false); p.rotation.y = -s * Math.PI / 2; }
+    const teto = por(new T.PlaneGeometry(12, 10.5), M(0x141c28, 1), 0, 4.4, -.5, cena, false); teto.rotation.x = Math.PI / 2;   // (o teto e as paredes do lado não fazem sombra: cortariam a luz de cima)
+    for (const x of [-2, 2]) caixa(1.4, .04, .5, M(0xffffff, .5, 0, { emissive: 0xeaf4ff, emissiveIntensity: 1 }), x, 4.37, -1.2).castShadow = false;
+
+    // ── a bancada da frente: o tampo onde as cenas acontecem (o meio fica livre)
+    caixa(7.2, .86, .9, M(0x1e2b40, .7), 0, .43, 1.02);
+    caixa(7.3, .06, 1.02, M(0x171c24, .28, .1), 0, TOPO - .03, 1.0);
+    // na ponta esquerda, um béquer com água; na direita, o caderno e o lápis
+    torno([[0, 0], [.07, 0], [.07, .15], [.076, .156]], vidro, -2.9, TOPO, .95, cena, false);
+    cil(.064, .064, .09, liquido(0x7fc4f2), -2.9, TOPO + .046, .95);
+    const caderno = caixa(.32, .018, .24, M(0x3d5a8a, .7), 2.85, TOPO + .009, .9); caderno.rotation.y = .35;
+    const folhas = caixa(.3, .004, .22, M(0xf2efe6, .9), 2.85, TOPO + .02, .9); folhas.rotation.y = .35;
+    const lapis = cil(.006, .006, .19, M(0xffc24b, .6), 2.62, TOPO + .008, .98); lapis.rotation.z = Math.PI / 2; lapis.rotation.y = -.4;
+
+    // ── a bancada do fundo: os armários e o tampo
+    const ZB = -2.25, XB = .8, LB = 6;
+    caixa(LB, .86, .6, M(0x1e2b40, .7), XB, .43, ZB);
+    for (let i = 0; i <= 8; i++) {
+      const x = XB - LB / 2 + i * LB / 8;
+      if (i > 0 && i < 8) caixa(.012, .8, .01, M(0x16202f, .8), x, .43, ZB + .305);
+      if (i < 8) caixa(.12, .02, .02, metal, x + LB / 16, .78, ZB + .31);
+    }
+    caixa(LB + .04, .05, .68, M(0x1c2129, .35, .1), XB, TOPO - .025, ZB + .02);
+
+    // béquer, erlenmeyer, balão de fundo redondo e tubo de ensaio (perfis girados)
+    const bequer = (r, h, x, z, cor, nivel = .55) => {
+      torno([[0, 0], [r, 0], [r, h], [r * 1.08, h + .006]], vidro, x, TOPO, z, cena, false);
+      if (cor) cil(r * .92, r * .92, h * nivel, liquido(cor), x, TOPO + h * nivel / 2 + .002, z);
+    };
+    const erlen = (r, h, x, z, cor) => {
+      const raio = y => y < .06 * h ? r : r - (r * .7) * Math.min(1, (y - .06 * h) / (.64 * h));
+      torno([[0, 0], [r, 0], [r, .06 * h], [r * .3, .7 * h], [r * .3, h], [r * .36, h + .005]], vidro, x, TOPO, z, cena, false);
+      const f = .34 * h;
+      if (cor) torno([[0, .004], [r * .93, .004], [r * .93, .06 * h], [raio(f) * .93, f], [0, f]], liquido(cor), x, TOPO, z);
+    };
+    const balao = (R, x, y, z, cor) => {
+      por(new T.SphereGeometry(R, 32, 20), vidro, x, y, z, cena, false);
+      cil(R * .22, R * .22, R * 1.3, vidro, x, y + R * 1.5, z).castShadow = false;
+      if (cor) por(new T.SphereGeometry(R * .9, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), liquido(cor), x, y, z);
+    };
+    const tubo = (x, y, z, cor, h = .15, r = .013) => {
+      const pts = [[0, 0]]; for (let i = 1; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push([Math.sin(a) * r, r - Math.cos(a) * r]); }
+      pts.push([r, h]);
+      torno(pts, vidro, x, y, z, cena, false);
+      if (cor) cil(r * .85, r * .85, h * .45, liquido(cor), x, y + r + h * .2, z);
+    };
+    const frasco = (x, y, z, cor, h = .2, r = .07) => {   // frasco de reagente: vidro colorido, tampa e rótulo
+      cil(r, r, h, M(cor, .25, 0, { transparent: true, opacity: .93 }), x, y + h / 2, z);
+      torno([[r, 0], [r * .45, .05], [0, .05]], M(cor, .25), x, y + h, z);
+      cil(r * .42, r * .42, .045, escuro, x, y + h + .07, z);
+      caixa(r * 1.3, h * .42, .002, M(0xf4f1e8, .9), x, y + h * .45, z + r + .002);
+    };
+
+    // o microscópio
+    {
+      const x = -1.75, z = ZB;
+      caixa(.22, .04, .3, branco, x, TOPO + .02, z);
+      const braco = caixa(.06, .38, .08, branco, x, TOPO + .2, z - .1); braco.rotation.x = .12;
+      caixa(.2, .02, .17, escuro, x, TOPO + .15, z + .02);
+      const tb = cil(.032, .032, .24, escuro, x, TOPO + .33, z - .02); tb.rotation.x = -.45;
+      cil(.02, .02, .06, metal, x, TOPO + .21, z + .03);
+      const oc = cil(.018, .018, .07, escuro, x, TOPO + .46, z - .08); oc.rotation.x = -.45;
+      for (const s of [-1, 1]) { const b = cil(.03, .03, .025, metal, x + s * .05, TOPO + .22, z - .1); b.rotation.z = Math.PI / 2; }
+    }
+    // os béqueres
+    bequer(.085, .17, -1.05, ZB + .05, 0x7c9cff);
+    bequer(.06, .12, -.82, ZB - .1, 0xff7a66, .6);
+    bequer(.1, .21, -.55, ZB + .02, 0xa3dbf7, .5);
+    // o bico de Bunsen, com a chama azul
+    {
+      const x = -.15, z = ZB;
+      cil(.06, .07, .03, escuro, x, TOPO + .015, z);
+      cil(.016, .016, .17, metal, x, TOPO + .115, z);
+      por(new T.ConeGeometry(.018, .09, 16), M(0x5aa8ff, .2, 0, { emissive: 0x3d8bff, emissiveIntensity: 2.2, transparent: true, opacity: .75 }), x, TOPO + .245, z, cena, false);
+    }
+    // o suporte universal: o balão na argola e a bureta na garra
+    {
+      const x = .45, z = ZB - .08;
+      caixa(.24, .02, .16, escuro, x + .05, TOPO + .01, z);
+      cil(.008, .008, .8, metal, x - .04, TOPO + .4, z);
+      const argola = por(new T.TorusGeometry(.065, .006, 8, 28), metal, x + .05, TOPO + .3, z); argola.rotation.x = Math.PI / 2;
+      caixa(.09, .01, .012, metal, x, TOPO + .3, z);
+      balao(.07, x + .05, TOPO + .36, z, 0xffc24b);
+      caixa(.12, .02, .02, metal, x + .01, TOPO + .66, z);
+      cil(.011, .011, .5, vidro, x + .08, TOPO + .7, z).castShadow = false;
+      cil(.008, .008, .3, liquido(0x8fe39a), x + .08, TOPO + .6, z);
+    }
+    // a proveta e os erlenmeyers
+    {
+      const x = 1.0, z = ZB + .05;
+      cil(.045, .055, .015, escuro, x, TOPO + .008, z);
+      torno([[0, 0], [.025, 0], [.025, .32], [.03, .325]], vidro, x, TOPO + .015, z, cena, false);
+      cil(.022, .022, .2, liquido(0xff7a66), x, TOPO + .115, z);
+    }
+    erlen(.085, .22, 1.3, ZB - .02, 0x8fe39a);
+    erlen(.065, .17, 1.52, ZB + .1, 0xffc24b);
+    // a estante de tubos de ensaio
+    {
+      const x = 2.0, z = ZB;
+      for (const h of [.02, .09]) caixa(.34, .012, .08, M(0x9aa6b5, .5), x, TOPO + h, z);
+      for (const s of [-1, 1]) caixa(.012, .1, .08, M(0x9aa6b5, .5), x + s * .165, TOPO + .05, z);
+      [0x7c9cff, 0xff7a66, 0xffc24b, 0xa3dbf7, 0x8fe39a].forEach((cor, i) => tubo(x - .12 + i * .06, TOPO + .03, z, cor));
+    }
+    // a balança, com o visor aceso
+    {
+      const x = 2.75, z = ZB;
+      caixa(.3, .08, .3, M(0xd9dee6, .4), x, TOPO + .04, z);
+      cil(.095, .095, .01, metal, x, TOPO + .09, z - .02);
+      caixa(.12, .035, .004, M(0x0d1a12, .4, 0, { emissive: 0x4dff88, emissiveIntensity: .9 }), x, TOPO + .045, z + .152);
+    }
+    frasco(3.3, TOPO, ZB - .05, 0x8a4f12);
+    frasco(3.5, TOPO, ZB + .07, 0x2c5aa0, .16, .055);
+
+    // ── o quadro branco, com a matéria da aula
+    {
+      const x = -1.0, y = 2.15, z = -2.57;
+      caixa(2.36, 1.22, .04, M(0xb8c2cf, .35, .6), x, y, z);
+      const tex = textura(1024, 512, (g, w, h) => {
+        g.fillStyle = "#f3f5f8"; g.fillRect(0, 0, w, h);
+        g.fillStyle = "rgba(120,140,170,.07)";
+        for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(140 + i * 150, 250 + ((i * 73) % 120) - 60, 120, 42, -.3, 0, 7); g.fill(); }
+        g.lineCap = g.lineJoin = "round";
+        g.fillStyle = g.strokeStyle = "#1f4fb0"; g.font = "bold 60px 'Segoe Print', 'Comic Sans MS', cursive";
+        g.fillText("Regra do Octeto", 56, 92);
+        g.lineWidth = 5; g.beginPath(); g.moveTo(56, 112); g.quadraticCurveTo(300, 104, 540, 110); g.stroke();
+        // a água de Lewis: o O, os dois H, as ligações e os pares
+        g.fillStyle = "#c0392b"; g.font = "bold 84px sans-serif"; g.fillText("O", 196, 300);
+        g.fillStyle = g.strokeStyle = "#222"; g.fillText("H", 70, 400); g.fillText("H", 330, 400);
+        g.lineWidth = 7; g.beginPath(); g.moveTo(135, 360); g.lineTo(190, 300); g.moveTo(320, 360); g.lineTo(265, 300); g.stroke();
+        for (const [px, py] of [[215, 195], [245, 195], [168, 240], [168, 270]]) { g.beginPath(); g.arc(px, py, 7, 0, 7); g.fill(); }
+        g.fillStyle = g.strokeStyle = "#1d7a3a"; g.font = "bold 58px 'Segoe Print', 'Comic Sans MS', cursive";
+        g.fillText("8 e⁻", 640, 230);
+        g.lineWidth = 5; g.beginPath(); g.ellipse(700, 210, 100, 52, 0, 0, 7); g.stroke();
+        g.beginPath(); g.moveTo(420, 260); g.lineTo(585, 220); g.moveTo(560, 210); g.lineTo(588, 220); g.lineTo(566, 240); g.stroke();
+        g.fillStyle = "#222"; g.font = "bold 50px sans-serif"; g.fillText("CH₄    CO₂    NH₃", 520, 380);
+      });
+      por(new T.PlaneGeometry(2.24, 1.1), M(0x8f98a3, .5, 0, { map: tex }), x, y, z + .022, cena, false);   // (0x8f98a3: o branco do quadro mais apagado, no tema escuro)
+      caixa(2.0, .035, .08, metal, x, y - .63, z + .05);
+      [0x1f4fb0, 0xc0392b, 0x1d7a3a].forEach((cor, i) => { const m = cil(.012, .012, .13, M(cor, .5), x - .6 + i * .18, y - .6, z + .05); m.rotation.z = Math.PI / 2; });
+    }
+    // ── a prateleira de reagentes
+    {
+      const x = 1.95, z = -2.45, madeira = M(0x6b4f3a, .7);
+      for (const y of [1.62, 2.12]) {
+        caixa(1.9, .04, .3, madeira, x, y, z);
+        for (const s of [-1, 1]) caixa(.03, .14, .26, metal, x + s * .8, y - .08, z);
+      }
+      [[0x8a4f12, .2], [0x2c5aa0, .16], [0xe8e8e8, .18], [0x8a4f12, .22], [0x2f7a4f, .15], [0xe8e8e8, .2]]
+        .forEach(([cor, h], i) => frasco(x - .75 + i * .3, 1.64, z, cor, h, .055));
+      [[0x2c5aa0, .2], [0x8a4f12, .17], [0xe8e8e8, .22], [0x8a4f12, .16], [0x2c5aa0, .18]]
+        .forEach(([cor, h], i) => frasco(x - .7 + i * .35, 2.14, z, cor, h, .06));
+    }
+    // ── a tabela periódica na parede
+    {
+      const tex = textura(900, 540, (g, w, h) => {
+        g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#1b2a40"; g.font = "bold 44px sans-serif"; g.textAlign = "center"; g.fillText("TABELA PERIÓDICA", w / 2, 56);
+        const cor = c => c < 2 ? "#ff8a73" : c < 12 ? "#ffd36b" : c < 17 ? "#8fd3a8" : "#8fb4ff";
+        const tem = (l, c) => l === 0 ? c === 0 || c === 17 : l < 3 ? c < 2 || c > 11 : true;
+        const cw = 46, ch = 46, x0 = (w - 18 * cw) / 2, y0 = 84;
+        for (let l = 0; l < 7; l++) for (let c = 0; c < 18; c++) if (tem(l, c)) {
+          g.fillStyle = cor(c); g.fillRect(x0 + c * cw + 2, y0 + l * ch + 2, cw - 4, ch - 4);
+        }
+        g.fillStyle = "#d7b8ff"; for (let l = 0; l < 2; l++) for (let c = 2; c < 16; c++) g.fillRect(x0 + c * cw + 2, y0 + 7.3 * ch + l * ch + 2, cw - 4, ch - 4);
+      });
+      caixa(1.32, .8, .02, M(0x2b2f36, .6), 3.75, 2.35, -2.585);
+      por(new T.PlaneGeometry(1.24, .74), M(0x9aa1aa, .6, 0, { map: tex }), 3.75, 2.35, -2.572, cena, false);
+    }
+    // ── o relógio
+    {
+      const r = por(new T.CylinderGeometry(.2, .2, .04, 40), M(0xf4f6f8, .5), .6, 2.95, -2.57); r.rotation.x = Math.PI / 2;
+      const aro = por(new T.TorusGeometry(.2, .018, 10, 40), escuro, .6, 2.95, -2.55);
+      const ponteiro = (comp, ang) => { const p = caixa(.012, comp, .006, escuro, .6, 2.95, -2.545); p.geometry.translate(0, comp / 2, 0); p.position.y = 2.95; p.rotation.z = ang; };
+      ponteiro(.11, -1.1); ponteiro(.16, 2.4);
+      aro.castShadow = false;
+    }
+    // ── a capela de exaustão, no canto esquerdo
+    {
+      const x = -3.55, z = -2.15;
+      caixa(1.5, 2.5, .9, M(0x4a5566, .55, .3), x, 1.25, z);
+      caixa(1.26, 1.05, .02, M(0x0a0f17, .9), x, 1.5, z + .451);
+      caixa(1.24, .03, .02, M(0xffffff, .4, 0, { emissive: 0xfff0d0, emissiveIntensity: 1.2 }), x, 2.0, z + .455);
+      por(new T.PlaneGeometry(1.26, .8), vidro, x, 1.62, z + .47, cena, false);
+      caixa(1.3, .05, .04, metal, x, 1.22, z + .48);
+      caixa(1.5, .2, .02, M(0x2a3b55, .7), x, 2.3, z + .452);
+    }
+
+    // ── a bancada da direita, encostada na parede do lado: o copo d'água da narração 3 (a câmera vira para ela e mergulha nele)
+    {
+      const x0 = 3.4, x1 = 4.7, z0 = 1.7, z1 = 4.3, xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
+      caixa(x1 - x0, .86, z1 - z0, M(0x1e2b40, .7), xc, .43, zc);
+      caixa(x1 - x0 + .06, .05, z1 - z0 + .06, M(0x1c2129, .35, .1), xc, TOPO - .025, zc);
+      for (let i = 0; i <= 4; i++) {   // as portas dos armários, de frente para a sala
+        const z = z0 + i * (z1 - z0) / 4;
+        if (i > 0 && i < 4) caixa(.01, .8, .012, M(0x16202f, .8), x0 - .005, .43, z);
+        if (i < 4) caixa(.02, .02, .12, metal, x0 - .01, .78, z + (z1 - z0) / 8);
+      }
+      bequer(.07, .15, 3.8, 3.75, 0x7c9cff);
+      erlen(.07, .18, 3.95, 2.15, 0xffc24b);
+      frasco(4.4, TOPO, 4.0, 0xe8e8e8, .2, .06);
+      // a prateleira na parede, com frascos
+      const madeira = M(0x6b4f3a, .7);
+      for (const y of [1.75, 2.25]) {
+        caixa(.3, .04, 2.0, madeira, 4.64, y, 3.0);
+        [0x8a4f12, 0x2c5aa0, 0xe8e8e8, 0x8a4f12, 0x2f7a4f].forEach((cor, i) => frasco(4.62, y + .02, 2.2 + i * .4, cor, .15 + (i % 3) * .03, .05));
+      }
+      // o copo d'água: o mesmo do estúdio (Copo), em tamanho de verdade (14 cm de altura)
+      const C = this.COPO, k = .14 / 2.72, g = new T.Group();
+      g.position.set(C.x, TOPO, C.z); g.scale.setScalar(k); cena.add(g); this.copoGrupo = g;   // (escondido quando a cena desenha o próprio copo — semCopo)
+      const v = (x, y) => new T.Vector2(x, y), parede = y => .885 + (y - .24) * (.15 / 2.46);
+      // vidro: parede fina, quase só reflexo (forte nas bordas — Fresnel), somado por cima (como no Copo: no three.js um
+      // objeto refrativo não enxerga outro, e quem refrata é a água). Água: refração de verdade (índice 1,333) — ela
+      // enxerga a sala atrás —, com um leve azul que aumenta com a espessura e o reflexo do próprio laboratório
+      const vidroC = new T.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: .01, clearcoat: 1, clearcoatRoughness: .015,
+        specularIntensity: 1, envMapIntensity: 2.4, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+      const aguaC = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, thickness: 2, ior: 1.333,
+        attenuationColor: new T.Color(0xbfe3f7), attenuationDistance: 5 * k, specularIntensity: 1, envMapIntensity: 1.1,
+        clearcoat: 1, clearcoatRoughness: 0 });
+      const vidroM = new T.Mesh(new T.LatheGeometry([v(0, 0), v(.86, 0), v(.905, .012), v(.925, .05), v(1.08, 2.69), v(1.078, 2.712), v(1.062, 2.722),
+        v(1.046, 2.714), v(1.035, 2.695), v(.885, .24), v(.86, .222), v(0, .21)], 180), vidroC);
+      vidroM.renderOrder = 2; g.add(this.vidroCopo = vidroM);
+      const nivel = 1.95, rN = parede(nivel) - .004;
+      g.add(this.aguaCopo = new T.Mesh(new T.LatheGeometry([v(0, .214), v(.855, .226), v(parede(.3) - .004, .3), v(rN, nivel - .02), v(rN - .012, nivel - .004),
+        v(rN - .05, nivel - .012), v(0, nivel - .012)], 180), aguaC));
+      const sombra = new T.Mesh(new T.PlaneGeometry(3.4, 3.4), new T.MeshBasicMaterial({ map: Copo.gradiente("rgba(0,0,0,.75)", "rgba(0,0,0,0)"), transparent: true, depthWrite: false }));
+      sombra.rotation.x = -Math.PI / 2; sombra.position.y = .003; g.add(this.sombraCopo = sombra);
+      // a cáustica: a luz de cima, concentrada pela água, faz um anel claro na bancada, um pouco para o lado da luz da frente
+      const caustica = new T.Mesh(new T.PlaneGeometry(2.6, 2.6), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+        map: Copo.gradiente("rgba(0,0,0,0)", "rgba(0,0,0,0)"), opacity: .55 }));
+      { const c = document.createElement("canvas"); c.width = c.height = 256; const q = c.getContext("2d"), gr = q.createRadialGradient(128, 128, 0, 128, 128, 128);
+        gr.addColorStop(0, "rgba(120,200,255,0)"); gr.addColorStop(.55, "rgba(150,215,255,.18)"); gr.addColorStop(.72, "rgba(220,245,255,.75)");
+        gr.addColorStop(.8, "rgba(170,225,255,.25)"); gr.addColorStop(1, "rgba(120,200,255,0)");
+        q.fillStyle = gr; q.fillRect(0, 0, 256, 256); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; caustica.material.map = t; }
+      caustica.rotation.x = -Math.PI / 2; caustica.position.set(-.55, .006, 0); caustica.scale.set(1, .8, 1); g.add(this.causticaCopo = caustica);
+      // a silhueta do copo (vidro e água, em branco): recorta a sala nítida que vai na camada do copo (ver desenhar)
+      this.mascaraCopo = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide });
+      this.copoMats = [vidroC];   // (o reflexo do estúdio entra quando o WebGL é criado — ver desenhar; o da água é o da própria sala)
+      const luzCopo = new T.PointLight(0xffe6c0, 2.4, 6, 2); luzCopo.position.set(3.7, 2.3, 2.9); cena.add(luzCopo);
+      const luzFrente = new T.PointLight(0xdfeeff, 1.2, 4, 2); luzFrente.position.set(2.3, 1.7, 2.6); cena.add(luzFrente);   // (de frente para o copo, do lado da câmera)
+    }
+
+    // ── as luzes: o céu e o chão, a luz de cima (com sombras), uma quente sobre a bancada do fundo, uma fria de lado
+    cena.add(new T.HemisphereLight(0xcfe3ff, 0x202734, .55));
+    const sol = new T.DirectionalLight(0xffffff, .85);
+    sol.position.set(1.5, 4.2, 3); sol.target.position.set(0, .9, -1.5);
+    sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -.0005;
+    Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 7, bottom: -7, near: .5, far: 20 }); sol.shadow.mapSize.set(2048, 2048);
+    cena.add(sol, sol.target);
+    const quente = new T.PointLight(0xffe0b0, .8, 7, 2); quente.position.set(.5, 3.1, -1.3); cena.add(quente);
+    const fria = new T.PointLight(0x7aa8ff, .4, 9, 2); fria.position.set(-3, 2.5, .6); cena.add(fria);
+    const capela = new T.PointLight(0xfff1d0, .5, 2.2, 2); capela.position.set(-3.55, 1.9, -1.6); cena.add(capela);
+  }
+};
+
 /* ---------- Ferramenta de desenvolvimento: ajustar a posição e o tamanho dos textos, imagens e moléculas ----------
    Segurar a versão (canto esquerdo, na altura da navegação rápida) liga o editor e abre a barra de edição:
    arrastar move o elemento; a pinça (dois dedos), a rodinha do mouse ou os botões − / + mudam o tamanho
@@ -14210,6 +14892,7 @@ const Dev = {
       const acao = b.dataset.dev;
       if (acao === "sair") return this.alternar();
       if (acao === "copiar") return this.copiar();
+      if (acao === "camera") return Lab.alternarCamera();
       if (!this.sel || !this.sel.isConnected) return this.aviso("Toque antes em um elemento");
       if (acao === "maior" || acao === "menor") this.redimensionar(this.sel, acao === "maior" ? 1.05 : 1 / 1.05);
       else if (acao === "grupo") {
@@ -14249,10 +14932,13 @@ const Dev = {
       c.className = "dev-camada"; palco.appendChild(c); this.camada = c;
       c.addEventListener("pointerdown", e => this.baixa(e)); c.addEventListener("pointermove", e => this.move(e));
       ["pointerup", "pointercancel"].forEach(ev => c.addEventListener(ev, e => this.sobe(e)));
-      c.addEventListener("wheel", e => { e.preventDefault(); if (this.sel) this.redimensionar(this.sel, e.deltaY < 0 ? 1.05 : 1 / 1.05); }, { passive: false });
+      // (a rodinha com Ctrl — ou qualquer rodinha com a câmera ligada — leva a câmera do laboratório para a frente/trás)
+      c.addEventListener("wheel", e => { e.preventDefault(); if (!naCapa && Lab.roda(e)) return; if (this.sel) this.redimensionar(this.sel, e.deltaY < 0 ? 1.05 : 1 / 1.05); }, { passive: false });
       document.getElementById("devBarra").classList.add("on");
+      if (!naCapa) Lab.editor(true);
       this.aviso("Editor ligado: arraste ou faça pinça em textos, imagens e moléculas");
     } else {
+      Lab.editor(false);
       if (this.camada) this.camada.remove();
       this.toques.clear(); this.pinca = null;
       this.escolher(null);
@@ -14312,19 +14998,22 @@ const Dev = {
       if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) {
         this.tCapa = setTimeout(() => { this.tCapa = null; this.alternar(); }, 650); return; } }
     try { this.camada.setPointerCapture(e.pointerId); } catch (_) {}
+    // a câmera do laboratório: com o 🎥 ligado, ou segurando o Ctrl (os toques vão para ela, não para os elementos)
+    if (this.raiz().id !== "capa" && !this.toques.size && Lab.pega(e)) return;
     let el = this.toques.size ? [...this.toques.values()][0].el : null;
     if (!el) {
       // o bloco escolhido com "⬚" continua valendo enquanto o dedo cair dentro dele
       const r = this.fixo && this.sel && this.sel.isConnected ? this.sel.getBoundingClientRect() : null;
       el = r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? this.sel : this.achar(e.clientX, e.clientY);
     }
-    if (!el) return;
+    if (!el) { if (this.raiz().id !== "capa") Lab.pega(e, true); return; }   // (no vazio do palco: arrastar gira a câmera do laboratório)
     if (el !== this.sel) this.escolher(el);
     const d = this.dados(el);
     this.toques.set(e.pointerId, { el, x: e.clientX, y: e.clientY });
     if (this.toques.size === 2) { const [a, b] = [...this.toques.values()]; this.pinca = { el, dist: Math.hypot(a.x - b.x, a.y - b.y), f: d.f, s: d.s }; }
   },
   move(e) {
+    if (Lab.move(e)) return;
     const tq = this.toques.get(e.pointerId); if (!tq) return;
     const d = this.dados(tq.el);
     if (this.toques.size >= 2 && this.pinca) {
@@ -14337,7 +15026,7 @@ const Dev = {
     }
     this.aplicar(tq.el, d);
   },
-  sobe(e) { clearTimeout(this.tCapa); this.toques.delete(e.pointerId); if (this.toques.size < 2) this.pinca = null; },
+  sobe(e) { Lab.solta(e); clearTimeout(this.tCapa); this.toques.delete(e.pointerId); if (this.toques.size < 2) this.pinca = null; },
   // o relatório do que mudou, para colar na conversa
   relatorio() {
     const naCapa = this.raiz().id === "capa", P = this.raiz().getBoundingClientRect(), n = NARRACOES[Player.indice];
@@ -14358,7 +15047,9 @@ const Dev = {
       if (d.s !== d.s0) { const k2 = d.s / d.s0;
         linhas.push(`   tamanho: ×${k2.toFixed(2)} (escala ${d.s0} → ${d.s}) · ${Math.round(d.w0)}×${Math.round(d.h0)}px → ${Math.round(d.w0 * k2)}×${Math.round(d.h0 * k2)}px (largura ${(d.w0 / P.width * 100).toFixed(1)}% → ${(d.w0 * k2 / P.width * 100).toFixed(1)}% da tela)`); }
     });
-    if (!k) linhas.push("(nada foi mexido)");
+    const cam = naCapa ? "" : Lab.relatorio();   // a câmera do laboratório, se foi mexida
+    if (cam) linhas.push("", cam);
+    if (!k && !cam) linhas.push("(nada foi mexido)");
     return linhas.join("\n");
   },
   copiar() {
@@ -14370,6 +15061,7 @@ const Dev = {
   }
 };
 Dev.iniciar();
+Lab.iniciar();
 
 // o cubo de átomos da capa: desenhado em 3D (projeção com perspectiva), animado em ciclo e girado com o dedo/mouse
 // ciclo do cubo (15 s): descanso → giro no eixo vertical → descanso → giro no eixo horizontal (vira de cabeça para baixo)
@@ -14963,8 +15655,55 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* ---------- Onde parou: fechar o app e abrir de novo volta ao mesmo lugar ----------
+   Guardado no aparelho (a cada 1,5 s com o app aberto, ao sair dele e ao bloquear a tela): a narração e o segundo do
+   áudio — ou, nos exemplos livres, qual exemplo estava aberto — e os pontos já feitos (perguntas e exemplos livres).
+   Ao abrir, com o nome do aluno já dado, a capa é pulada: a cena é montada naquele segundo, parada, e o play continua dali.
+   O "Home" não apaga: o "Iniciar" começa do zero e, daí em diante, o lugar novo é que fica guardado. */
+const OndeParou = {
+  CHAVE: "moleculas-onde-parou", livre: null,
+  guardar() {
+    if (!pagina1.classList.contains("ativa") || Player.indice < 0) return;
+    const n = NARRACOES[Player.indice]; if (!n) return;
+    const f = Player.fonte, d = { placar: Placar.itens, livres: PontosLivre.ex };
+    if (this.livre) d.livre = this.livre;
+    else Object.assign(d, { id: n.id, t: f ? Math.round((f.currentTime || 0) * 10) / 10 : 0, fim: !!Player.terminou });
+    try { localStorage.setItem(this.CHAVE, JSON.stringify(d)); } catch (_) {}
+  },
+  ler() { try { return JSON.parse(localStorage.getItem(this.CHAVE) || "null"); } catch (_) { return null; } },
+  // ao abrir o app: devolve true se voltou para onde parou (senão, a capa abre como sempre)
+  voltar() {
+    const d = this.ler(); if (!d || !Aluno.nome) return false;
+    const i = d.id ? NARRACOES.findIndex(n => n.id === d.id) : -1;
+    if (!(d.livre && ModoLivre.CFG[d.livre]) && i < 0) return false;
+    try {
+      if (d.placar) Placar.itens = d.placar;
+      if (d.livres) PontosLivre.ex = d.livres;
+      capa.classList.remove("ativa"); mostrarTela(pagina1);   // (sem a capa ativa: entra direto, sem o giro)
+      if (d.livre && ModoLivre.CFG[d.livre]) ModoLivre.abrirExemplo(d.livre);
+      else {
+        Player.parar(); Palco.reiniciar();      // (entrar na página já montou a narração 0: sai, para a cena certa entrar limpa)
+        Player.pararEm(i, d.t || 0);            // a cena como estava naquele segundo, parada
+        if (d.fim) Player.aoTerminar();         // (tinha acabado: o que vem no fim — o quiz, o "Entendi"… — aparece de novo)
+      }
+      return true;
+    } catch (e) { console.error(e); Player.resetarTudo(); mostrarTela(capa); return true; }
+  },
+  iniciar() {
+    // o exemplo livre aberto (os do sumário, H₂S em diante); uma narração carregada volta a valer
+    const pe = ModoLivre.proximoExemplo;
+    ModoLivre.proximoExemplo = function (mol, ...r) { if (this.SEQ.includes(mol)) OndeParou.livre = mol; return pe.call(this, mol, ...r); };
+    const ca = Player.carregar;
+    Player.carregar = function (...a) { OndeParou.livre = null; return ca.apply(this, a); };
+    setInterval(() => this.guardar(), 1500);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) this.guardar(); });
+    addEventListener("pagehide", () => this.guardar());
+  }
+};
+OndeParou.iniciar();
+
 montarSumario();
-mostrarTela(capa);
+if (!OndeParou.voltar()) mostrarTela(capa);
 
 /* ---------- Sem zoom na tela ---------- */
 // iOS ignora user-scalable=no: bloqueia a pinça (gesture*) e o arraste com dois dedos
