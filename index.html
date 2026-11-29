@@ -1719,7 +1719,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v449 · 29/11/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v450 · 29/11/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -14109,6 +14109,9 @@ const Player = {
       this.disparados.add(k);
       try { ev.acao(Palco); } catch (e) { console.error(e); }
     });
+    // (a cena foi remontada de uma vez, com o áudio parado: os textos que ela redigitou aparecem sem o som de digitação —
+    //  ao reabrir o app, ou a cada recarga da página, o som tocava sozinho)
+    Palco.calarDigitacao();
     this.tocando = false; this.terminou = false;
     ui.semPlay(false); ui.atualizarBotao(false);
   },
