@@ -1764,7 +1764,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v458 · 30/11/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v459 · 30/11/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3760,21 +3760,22 @@ const NARRACOES = [
     eventos: [
       { tempo: 0,    acao: () => { Cena121.apagar(.3); Cena113P.liberar(); } },   // o "2: ..." se apaga até sobrar "Passo "; desde já, tocar em cima ou embaixo do O põe um par
       { tempo: 0.5,  acao: () => Cena121.numero("3:") },                   // "3:"
-      { tempo: 1.5,  acao: () => Cena121.texto(" Os elétrons que sobraram são distribuídos em pares até que todos atinjam a estabilidade.", 5.5) },   // até 7s
-      { tempo: 11,   acao: () => Cena113P.brilhar("todos", 1) },           // os 4 elétrons de baixo acendem e seguram 1s
-      { tempo: 29.7, acao: () => Cena121.pulsarAtomo(["esq", "dir"], 2) }, // os H das pontas pulsam 2 vezes
-      { tempo: 31,   acao: () => Cena121.pulsarAtomo(["meio"], 2) },       // o O pulsa 2 vezes
-      { tempo: 35.2, acao: () => Cena121.pulsarAtomo(["esq", "dir"], 1) }, // os dois H pulsam
-      // o O apaga em fade; os traços ficam transparentes, com os elétrons dentro deles (até 43,5s)
-      { tempo: 39,   acao: () => { Cena113F.escurecer(["meio"]); Cena121.parDentro("esq", 4.5); Cena121.parDentro("dir", 4.5); } },   // (o par indo e vindo, como no 11.2)
-      { tempo: 41,   acao: () => { Cena113P.estabilizar("esq"); Cena113P.estabilizar("dir"); } },   // "estável" em cima de cada H
-      // o O volta; os "estável" somem e os H apagam em fade
-      { tempo: 42.4, acao: () => { Cena113F.escurecer(["meio"], false); Cena113F.tirarEstavel(); Cena113F.escurecer(["esq", "dir"]); } },
-      { tempo: 43.5, acao: () => Cena121.pulsarAtomo(["meio"], 1) },       // o O pulsa
-      // os traços ficam transparentes, com o par indo e vindo: o da esquerda aos 44,5s, o da direita aos 45,5s; os dois voltam aos 51s
-      { tempo: 44.5, acao: () => Cena121.parDentro("esq", 6.5) },
-      { tempo: 45.5, acao: () => Cena121.parDentro("dir", 5.5) },
-      { tempo: 51.7, acao: () => Cena12.brilho(Cena113P.livres()) }        // os 4 elétrons de baixo brilham
+      // (áudio regravado em 30/11/2026 — os tempos vêm das marcas da ElevenLabs: ferramentas/tempos/11.3.json)
+      { tempo: 1.5,  acao: () => Cena121.texto(" Os elétrons que sobraram são distribuídos em pares até que todos os átomos atinjam a estabilidade.", 6.1) },   // até 7,6s
+      { tempo: 11,   acao: () => Cena113P.brilhar("todos", 1) },           // "quatro elétrons": os 4 elétrons de baixo acendem e seguram 1s
+      { tempo: 19.8, acao: () => Cena121.pulsarAtomo(["esq", "dir"], 2) }, // "hidrogênios": os H das pontas pulsam 2 vezes
+      // "com seu par de elétron cada": o O apaga em fade; os traços ficam transparentes, com o par indo e vindo dentro deles
+      { tempo: 21.4, acao: () => { Cena113F.escurecer(["meio"]); Cena121.parDentro("esq", 3.7); Cena121.parDentro("dir", 3.7); } },
+      { tempo: 23.3, acao: () => { Cena113P.estabilizar("esq"); Cena113P.estabilizar("dir"); } },   // "Já estão estáveis": "estável" em cima de cada H
+      // "Então...": o O volta; os "estável" somem e os H apagam em fade
+      { tempo: 25.2, acao: () => { Cena113F.escurecer(["meio"], false); Cena113F.tirarEstavel(); Cena113F.escurecer(["esq", "dir"]); } },
+      { tempo: 27.7, acao: () => Cena121.pulsarAtomo(["meio"], 2) },       // "átomo central": o O pulsa 2 vezes
+      { tempo: 30.2, acao: () => Cena121.pulsarAtomo(["meio"], 1) },       // "O oxigênio tem": o O pulsa
+      // "dois, quatro": os traços ficam transparentes, com o par indo e vindo — o da esquerda no "dois", o da direita no
+      // "quatro" —; os dois voltam no "estabilizar" (39,4s)
+      { tempo: 31.4, acao: () => Cena121.parDentro("esq", 8) },
+      { tempo: 32.4, acao: () => Cena121.parDentro("dir", 7) },
+      { tempo: 37.9, acao: () => Cena12.brilho(Cena113P.livres()) }        // "desses 2 pares": os 4 elétrons de baixo brilham
     ],
     // os H voltam; o brilho apaga. Sem play: quem leva adiante são os dois pares no lugar
     aoFim: () => { Cena113F.escurecer(["meio", "esq", "dir"], false); Cena12.brilho([0, 1, 2, 3, 4, 5, 6, 7], false); ui.semPlay(true); Cena113P.liberar(); } },
