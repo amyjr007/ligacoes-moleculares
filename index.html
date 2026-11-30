@@ -76,6 +76,18 @@
     overflow-x: hidden; overflow-y: auto;
   }
   #capa.ativa { display: grid; }
+  /* a capa sobre o laboratório: a sala desenhada pela câmera da capa (Lab.CAPA), desfocada e escurecida pelo véu.
+     Ao Iniciar, o texto some e a câmera vira até a posição em que o app começa; aí a página entra por fade (sem o cubo) */
+  #capa { isolation: isolate; }
+  #capa .lab-capa { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none;
+    opacity: 0; transition: opacity 1s ease; filter: blur(4px); transform: scale(1.03); }
+  #capa .lab-capa.pronto { opacity: 1; }
+  #capa .lab-capa-veu { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #0b111c; opacity: .72; transition: opacity 1.4s ease; }
+  #capa > :not(.lab-capa):not(.lab-capa-veu) { transition: opacity .45s ease; }
+  #capa.saindo > :not(.lab-capa):not(.lab-capa-veu) { opacity: 0; pointer-events: none; }
+  #capa.saindo .lab-capa-veu { opacity: .8; }
+  #pagina1.chegando { animation: chegarDaCapa .6s ease both; }
+  @keyframes chegarDaCapa { from { opacity: 0; } }
   /* logo acima do título; entra com o mesmo "pop" dos átomos */
   #capa .logo-linha { display: flex; align-items: center; gap: 18px; margin: 0 0 1.1rem; }
   #capa .logo-capa { display: block; width: clamp(64px, 6vw + 30px, 104px); aspect-ratio: 1; height: auto; margin: 0; cursor: grab; touch-action: none; filter: drop-shadow(0 10px 24px rgba(124,156,255,.28)); }
@@ -888,12 +900,12 @@
     #conteudoPalco .c79-caderno.c79-oxigenio { scale: 1.408; translate: calc(var(--pw, 965px) * -.002) calc(var(--ph, 448px) * -.049); }   /* 8.8: o O₂ no caderno */
     .c72-quiz.c10aq .c72-pergunta { translate: calc(var(--pw, 965px) * .002) calc(var(--ph, 448px) * .047); }   /* 10A: a fórmula do HCl */
     .c72-quiz.c10aq .c4-opcoes { translate: calc(var(--pw, 965px) * .003) calc(var(--ph, 448px) * .121); }
-    .c72-quiz.formula-oxigenio .c72-pergunta { translate: calc(var(--pw, 965px) * .002) calc(var(--ph, 448px) * .050); }   /* 8.1: a fórmula do O₂ (ajuste no PC, 1380 × 772: −0,2% x, −6,1% y) */
-    .c72-quiz.formula-oxigenio .c4-opcoes { translate: calc(var(--pw, 965px) * .003) calc(var(--ph, 448px) * .082); }   /* (ajuste no PC: +0,4% x, −6,0% y) */
+    .c72-quiz.formula-oxigenio .c72-pergunta { translate: calc(var(--pw, 965px) * .004) calc(var(--ph, 448px) * .111); }   /* 8.1: a fórmula do O₂ (no PC: ver a regra do mouse, abaixo) */
+    .c72-quiz.formula-oxigenio .c4-opcoes { translate: calc(var(--pw, 965px) * -.001) calc(var(--ph, 448px) * .142); }
     .c72-quiz.c84q .c72-pergunta { translate: calc(var(--pw, 965px) * -.004) calc(var(--ph, 448px) * .059); }   /* 8.4: quantos elétrons faltam */
     .c72-quiz.c84q .c4-opcoes { translate: 0 calc(var(--ph, 448px) * .118); }
-    .c72-quiz.formula-cloro .c72-pergunta { translate: calc(var(--pw, 965px) * -.002) calc(var(--ph, 448px) * .030); }   /* 7.2: a fórmula do Cl₂ (ajuste no PC, 1380 × 772: +0,1% x, −8,1% y) */
-    .c72-quiz.formula-cloro .c4-opcoes { translate: calc(var(--pw, 965px) * -.007) calc(var(--ph, 448px) * .047); }   /* (ajuste no PC: −0,4% x, −7,6% y) */
+    .c72-quiz.formula-cloro .c72-pergunta { translate: calc(var(--pw, 965px) * -.003) calc(var(--ph, 448px) * .111); }   /* 7.2: a fórmula do Cl₂ (no PC: ver a regra do mouse, abaixo) */
+    .c72-quiz.formula-cloro .c4-opcoes { translate: calc(var(--pw, 965px) * -.003) calc(var(--ph, 448px) * .123); }
     .c72-quiz.formula-nitrogenio .c72-pergunta { translate: calc(var(--pw, 965px) * -.004) calc(var(--ph, 448px) * .058); }   /* 9.1: a fórmula do N₂ */
     .c72-quiz.formula-nitrogenio .c4-opcoes { translate: calc(var(--pw, 965px) * -.005) calc(var(--ph, 448px) * .094); }
     .c72-quiz.c11a .c72-pergunta { translate: calc(var(--pw, 965px) * .001) calc(var(--ph, 448px) * .08); }
@@ -994,6 +1006,14 @@
     #conteudoPalco .c12-conta.vivo { left: auto; right: calc(100% + 1.1em); bottom: 50%; transform: translateY(50%); }
     /* o texto do passo (o do passo 2 é longo): em duas linhas; a letra 19% menor (ajuste da professora no passo 3, vale para os três) */
     .c111-passo { width: min(100%, 60ch); text-wrap: balance; font-size: calc(clamp(1.15rem, 2.6vmin + .55rem, 1.9rem) * 1.11 * .81); }
+  }
+  /* só no PC (com mouse): a pergunta da fórmula e as opções mais altas — 7.2 (Cl₂) e 8.1 (O₂), ajustes da professora numa
+     tela de 1380 × 772. Nos aparelhos de toque (celular, tablet), fica a posição de antes, na regra acima */
+  @media (orientation: landscape) and (min-height: 561px) and (hover: hover) and (pointer: fine) {
+    .c72-quiz.formula-cloro .c72-pergunta { translate: calc(var(--pw, 965px) * -.002) calc(var(--ph, 448px) * .030); }
+    .c72-quiz.formula-cloro .c4-opcoes { translate: calc(var(--pw, 965px) * -.007) calc(var(--ph, 448px) * .047); }
+    .c72-quiz.formula-oxigenio .c72-pergunta { translate: calc(var(--pw, 965px) * .002) calc(var(--ph, 448px) * .050); }
+    .c72-quiz.formula-oxigenio .c4-opcoes { translate: calc(var(--pw, 965px) * .003) calc(var(--ph, 448px) * .082); }
   }
   /* celular em pé: ajustes medidos pela professora numa tela de 356 × 655 (em proporção do palco, como os do tablet) */
   @media (orientation: portrait) and (max-width: 600px) {
@@ -1719,6 +1739,7 @@
 
 <!-- ================= CAPA ================= -->
 <section id="capa" class="tela ativa" aria-label="Capa">
+  <canvas class="lab-capa" id="labCapa" aria-hidden="true"></canvas><div class="lab-capa-veu" aria-hidden="true"></div>
   <div class="text">
     <div class="logo-linha">
       <svg class="logo-capa" id="logoCubo" viewBox="-20 -14 552 552" role="img" aria-label="Cubo de átomos: arraste para girar"><use href="#logo"/></svg>
@@ -1732,7 +1753,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v454 · 29/11/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v455 · 30/11/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -2958,9 +2979,9 @@ const NARRACOES = [
       { tempo: 8,    acao: () => Cena0.titulo() },         // "Moléculas" (1s)
       { tempo: 10,   acao: () => Cena0.pulsar() },         // "Moléculas" pulsa com brilho
       { tempo: 12,   acao: () => Cena0.subir() },          // tudo sobe e sai; o título fica no topo (até 13s)
-      { tempo: 13.8, acao: () => Cena0.frase() },          // "Vamos construir moléculas"
-      { tempo: 17.9, acao: () => Cena0.octeto() },         // "Regra do Octeto" (1s)
-      { tempo: 20,   acao: () => Cena0.lewis() }           // G. N. Lewis, 1916 (fade in)
+      { tempo: 13,   acao: () => Cena0.frase() },          // "Vamos construir moléculas"
+      { tempo: 16.9, acao: () => Cena0.octeto() },         // "Regra do Octeto" (1s)
+      { tempo: 19,   acao: () => Cena0.lewis() }           // G. N. Lewis, 1916 (fade in)
     ] },
   { id: "dialogo1", titulo: "O que é uma molécula", src: "audio/audio_moleculas_1.mp3",
     inicio: () => Cena0.montarFinal(),                     // parte da tela final da narração 0
@@ -3520,8 +3541,10 @@ const NARRACOES = [
     aoFim: () => { ui.semPlay(true); Cena75.liberar(true, "hcl"); } },
   { id: "dialogo10F", titulo: "A ligação do HCl", src: "audio/audio_moleculas_10F.mp3", semNav: true, extra: true,
     eventos: [
+      { tempo: 6,    acao: () => CenaHCl.aumentar("A") },          // o H cresce por 1s (com brilho) e volta
       { tempo: 6.6,  acao: () => Cena78.pulsarTraco() },           // o traço pulsa 2 vezes
       { tempo: 7.3,  acao: () => Cena78.pulsarTraco() },
+      { tempo: 11.5, acao: () => CenaHCl.aumentar("B") },          // o Cl cresce por 1s e volta
       { tempo: 12,   acao: () => Cena78.pulsarTraco() },           // o traço pulsa
       { tempo: 12.7, acao: () => Cena78.pulsarPar("B", "cima") },  // os pares do Cl: o de cima,
       { tempo: 13.4, acao: () => Cena78.pulsarPar("B", "fora") },  // o de trás (do lado de fora)
@@ -3546,14 +3569,14 @@ const NARRACOES = [
     ["10.4", .2,  1.5, "Daí o nome regra do...",
       [["Dueto", 0], ["Octeto", 1], ["Elétron", 0]]],
     // (inseridas depois da 10.4: a exceção à regra do octeto)
-    ["10.4.1", 3, 2.5, "A exceção à regra do octeto é o átomo de...",
+    ["10.4.1", 3, 2.5, "Uma importante exceção à regra do octeto é o átomo de...",
       [["Oxigênio", 0], ["Hidrogênio", 1], ["Carbono", 0]]],
-    ["10.4.2", 4, 2.8, "O hidrogênio forma uma ligação covalente e passa a ter...",
+    ["10.4.2", 4, 2.8, "O hidrogênio quando faz ligação covalente passa a ter...",
       [["2 pares de elétrons na camada de valência", 0], ["1 par de elétrons na camada de valência", 1], ["4 pares de elétrons, completando um octeto", 0]]],
     ["10.5", 1.5, 4.5, "Há um tipo de ligação específica em que átomos compartilham pares de elétrons pra atingirem a estabilidade. Esse tipo de ligação é chamada de...",
       [["Iônica", 0], ["Metálica", 0], ["Covalente", 1]]],
     ["10.6", .3,  3,   "Essa ligação covalente une os átomos formando o que chamamos de substâncias...",
-      [["Moleculares", 1], ["Iônicas", 0], ["Metálicas", 0]]],
+      [["Covalentes", 1], ["Iônicas", 0], ["Metálicas", 0]]],
     ["10.7", .3,  3,   "Nesse tipo de ligação, formamos estruturas discretas, eletricamente neutras, que chamamos de...?",
       [["Íons", 0], ["Moléculas", 1], ["Cristais", 0]]],
     ["10.8", 5.6, 2.6, "Qual das estruturas a seguir é formada por moléculas?",
@@ -8132,6 +8155,14 @@ const CenaHCl = {
     Cena74.pulsar([0, 1, 2, 3, 4, 5, 6], .7, "B");
   },
 
+  // 10F: um átomo ("A" = H, "B" = Cl) cresce 30% com brilho, fica assim 1s e volta
+  aumentar(set) {
+    const q = Cena71.quantum, m = Cena71.m; if (!q || !m) return;
+    const s = m.userData.est, [esc, brilho] = set === "A" ? ["escalaO", "brilhoO"] : ["h0", "brilhoH"], base = s[esc] || 1;
+    Cena74.somBrilho();
+    q.animar(s, esc, base * 1.3, .3); q.animar(s, esc, base, .4, 1.3);
+    q.animar(s, brilho, 1, .3); q.animar(s, brilho, 0, .4, 1.3);
+  },
   // o Cl apagado (ligar) ou de volta ao normal
   apagarCl(ligar = true) {
     const q = Cena71.quantum, m = Cena71.m; if (!q || !m) return;
@@ -8325,9 +8356,18 @@ const Cena11 = {
     const cartao = this.$(".c10-cartao");
     if (cartao) Palco.animar(cartao, [{ opacity: 1 }, { opacity: 0 }], { duracao: .3 }).finished.then(() => cartao.remove(), () => {});
     Palco.el.querySelectorAll(".c4-confete").forEach(c => c.remove());
-    Cena10.virar(this.TITULO, `<div class="c11-mol" aria-label="Molécula de metano girando"></div>`, { baixo: true, grande: true })
-      .then(() => { this.marcarTitulo(); this.montar(); });
-    setTimeout(() => this.montar(), 60);   // a molécula já nasce na face que entra
+    // sem o cubo: o quiz sai em fade e a câmera do laboratório vira até a posição da capa (1,5s — Lab.roteiroPoli);
+    // no meio da virada, o título e a molécula entram em fade
+    Lab.seguir(Lab.roteiroPoli(performance.now()));
+    const velhos = [...Palco.el.children];
+    velhos.forEach(c => Palco.animar(c, [{ opacity: 1 }, { opacity: 0 }], { duracao: .4, fill: "forwards" }));
+    Palco.animar(Palco.el, [{}, {}], { duracao: .8, fill: "none" }).finished.then(() => {
+      velhos.forEach(c => c.remove());
+      if (this.$(`[data-t="${this.TITULO}"]`)) return;
+      Palco.adicionar(`<h2 class="c0-titulo c11-titulo" data-t="${this.TITULO}" style="top:5%">${this.TITULO}</h2><div class="c11-mol" aria-label="Molécula de metano girando"></div>`);
+      this.marcarTitulo(); this.montar();
+      [this.$(".c11-titulo"), this.$(".c11-mol")].forEach(el => el && Palco.animar(el, [{ opacity: 0 }, { opacity: 1 }], { duracao: .7 }));
+    }, () => {});
     // o play volta: o próximo é o áudio 11
     Player.terminou = true; ui.semPlay(false); ui.modoEntendi(false); ui.atualizarBotao(false);
   },
@@ -14636,7 +14676,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(posicionar
 
 // O que cada tela faz ao aparecer
 function aoEntrar(tela) {
-  if (tela === capa) { capa.classList.remove("play"); void capa.offsetWidth; capa.classList.add("play"); posicionarQR(); }
+  if (tela === capa) { capa.classList.remove("play"); void capa.offsetWidth; capa.classList.add("play"); posicionarQR(); setTimeout(() => { try { Lab.desenharCapa(); } catch (_) {} }, 50); }
   if (tela === pagina1) Player.carregar(0);   // monta a fábrica no palco, à espera do play
 }
 
@@ -14687,6 +14727,11 @@ const Lab = {
     deitada: { pos: [0, 1.55, 2.6], alvo: [0, 1.15, -1], fov: 45 },
     retrato: { pos: [0, 1.7, 3.4], alvo: [0, 1.2, -1], fov: 60 }
   },
+  // a câmera da capa (relatório da tela em pé; deitada: o mesmo lugar, com o ângulo de visão da tela deitada)
+  CAPA: {
+    retrato: { pos: [-0.129, 1.470, 0.825], alvo: [-1.138, 1.451, -3.484], fov: 60 },
+    deitada: { pos: [-0.129, 1.470, 0.825], alvo: [-1.138, 1.451, -3.484], fov: 45 }
+  },
   // o copo d'água da bancada da direita (a base dele, no tampo) e de onde a câmera olha para ele (a direção combinada no áudio 3)
   COPO: { x: 3.62, z: 2.9 },
   OLHAR_COPO: { pos: [-0.005, 1.25, 2.664], alvo: [3.614, 1.091, 2.904] },
@@ -14701,9 +14746,15 @@ const Lab = {
   // a câmera do resumo interativo (provisória: a parede de azulejos ao lado do HCl — trocar pela posição combinada no editor)
   RESUMO: { pos: [2.15, 1.3, -1.05], alvo: [2.15, 1.3, -2.05], fov: 30 },
   // a câmera do quiz de moléculas (10.8 em diante — relatório do 10.8 em 8,6s)
-  QUIZ_MOL: { pos: [2.150, 1.300, -1.050], alvo: [2.943, 1.382, -0.449], fov: 30 },
+  QUIZ_MOL: {
+    deitada: { pos: [2.150, 1.300, -1.050], alvo: [2.943, 1.382, -0.449], fov: 30 },
+    retrato: { pos: [4.315, 1.433, 0.497], alvo: [3.468, 1.386, -0.035], fov: 30 }   // (celular — relatório do 10.8 em 8,6s)
+  },
   // a câmera do quiz de estrutura de Lewis (10.12 em diante — relatório do 10.12 em 7,9s)
-  QUIZ_LEWIS: { pos: [2.150, 1.300, -1.050], alvo: [1.982, 1.296, -0.061], fov: 30 },
+  QUIZ_LEWIS: {
+    deitada: { pos: [2.150, 1.300, -1.050], alvo: [1.982, 1.296, -0.061], fov: 30 },
+    retrato: { pos: [1.844, 1.280, -1.581], alvo: [2.352, 1.344, -0.715], fov: 30 }   // (celular — relatório do 10.12)
+  },
   // o fim do zoom na água (áudio 3, 20,3s): combinado no editor (relatório de 20,4s)
   ZOOM_COPO: { pos: [3.203, 0.959, 2.878], alvo: [4.189, 1.116, 2.934], fov: 30 },
   toques: new Map(), modoCam: false, editando: false, mexeu: false, rot: null,
@@ -14714,13 +14765,41 @@ const Lab = {
     this.hudEl = document.createElement("div"); this.hudEl.className = "lab-hud"; this.palco.appendChild(this.hudEl);
     // (o palco mudou de tamanho — girou o aparelho, a janela —: desenha de novo)
     if (window.ResizeObserver) new ResizeObserver(() => this.agendar()).observe(this.palco);
-    setTimeout(() => this.desenhar(), 400);   // (depois que o app abre: a montagem da sala não atrasa a capa)
+    setTimeout(() => { this.desenhar(); this.desenharCapa(); }, 400);   // (depois que o app abre: a montagem da sala não atrasa a capa)
+    addEventListener("resize", () => { clearTimeout(this.tCapa); this.tCapa = setTimeout(() => { if (!this.capaVirando) this.desenharCapa(); }, 150); });
   },
   ori() { return this.palco.clientWidth >= this.palco.clientHeight ? "deitada" : "retrato"; },
   agendar() { clearTimeout(this.tAgenda); this.tAgenda = setTimeout(() => this.desenhar(), 150); },
   redesenhar() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.desenhar(); }); },
-  desenhar() {
-    const W = this.palco.clientWidth, H = this.palco.clientHeight; if (!W || !H) return;
+  // ---- a capa ----
+  oriTela() { return innerWidth >= innerHeight ? "deitada" : "retrato"; },
+  desenharCapa(c, rapido) {
+    const cv = document.getElementById("labCapa");
+    if (!cv || !capa.classList.contains("ativa") || typeof THREE === "undefined") return;
+    this.desenhar({ W: cv.clientWidth, H: cv.clientHeight, canvas: cv, cam: c || this.CAPA[this.oriTela()], rapido, manter: rapido });
+  },
+  // Iniciar: o texto da capa some, a câmera vira da posição da capa até a do começo do app e a página entra por fade
+  entrarDaCapa() {
+    const fim = () => {
+      [capa, pagina1].forEach(t => t.classList.toggle("ativa", t === pagina1));
+      capa.classList.remove("saindo");
+      pagina1.classList.add("chegando"); setTimeout(() => pagina1.classList.remove("chegando"), 700);
+      aoEntrar(pagina1);
+    };
+    const cv = document.getElementById("labCapa");
+    if (!cv || !cv.classList.contains("pronto") || semMovimento.matches) return fim();
+    const o = this.oriTela(), A = this.CAPA[o], B = this.cam[o], dur = 1700, t0 = performance.now();
+    capa.classList.add("saindo"); this.capaVirando = true;
+    const passo = agora => {
+      const t = Math.min(1, (agora - t0) / dur), k = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      this.desenharCapa(this.misturar(A, B, k), t < 1);
+      if (t < 1) requestAnimationFrame(passo); else { this.capaVirando = false; fim(); }
+    };
+    requestAnimationFrame(passo);
+  },
+  // (o: { W, H, canvas, cam } — desenhar em outro canvas, com outra câmera: a capa. Ali só a sala, sem camadas por cima)
+  desenhar(o = null) {
+    const W = o ? o.W : this.palco.clientWidth, H = o ? o.H : this.palco.clientHeight; if (!W || !H) return;
     if (!this.cena) this.montar();
     if (!this.renderer) {
       try { this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { console.warn("lab sem WebGL", e); return; }   // (alpha: o copo à parte, sobre transparente)
@@ -14743,7 +14822,7 @@ const Lab = {
     }
     // (seguindo um áudio — roteiro —, a câmera vem dele; senão, a combinada)
     // (com a câmera andando — seguir: movendo —, 1×: menos pixels, sem engasgo; parada, a resolução cheia volta)
-    const dpr = this.movendo ? 1 : Math.min(devicePixelRatio || 1, 1.5), base = this.cam[this.ori()], c = this.livre || (this.rot ? this.rot.cam(this.tRot, base) : base), cam = this.camera;
+    const dpr = this.movendo || (o && o.rapido) ? 1 : Math.min(devicePixelRatio || 1, 1.5), base = this.cam[this.ori()], c = o ? o.cam : this.livre || (this.rot ? this.rot.cam(this.tRot, base) : base), cam = this.camera;
     // (o tamanho só é redefinido quando muda: redefinir a cada quadro realocava a memória do desenho — engasgos)
     const tam = `${W}x${H}@${dpr}`;
     if (this.tamR !== tam) { this.renderer.setPixelRatio(dpr); this.renderer.setSize(W, H, false); this.tamR = tam; }
@@ -14759,6 +14838,12 @@ const Lab = {
     // véu (que ficam só para a sala): a sala é desenhada nítida, COM o copo — a água refrata a sala de verdade — e dela
     // fica só o pedaço do copo, recortado pela silhueta dele. (Na cena que tem o próprio copo — semCopo —, ele some.)
     const g = this.copoGrupo, comCopo = !!(g && !(this.rot && this.rot.semCopo));
+    if (o) {   // (a capa: só a sala, copiada para o canvas dela)
+      if (g) { g.visible = true; this.vidroCopo.visible = this.aguaCopo.visible = true; }
+      this.renderer.render(this.cena, cam); copiar(o.canvas); o.canvas.classList.add("pronto");
+      clearTimeout(this.tSolta); if (!this.editando && !this.rot && !o.manter) this.tSolta = setTimeout(() => this.soltar(), 1500);
+      return;
+    }
     let separar = comCopo && !!this.rot && !!this.rot.copo && !!this.vidroCopo;   // (só no roteiro do copo — o áudio 3 —; nos outros, o copo fica na sala)
     if (separar) {   // (fora do quadro, não precisa: antes da virada o copo está atrás da câmera)
       cam.updateMatrixWorld();
@@ -14770,31 +14855,27 @@ const Lab = {
     const cv = this.canvas; copiar(cv);
     const cc = document.getElementById("labCopo");
     if (separar && cc) {
+      // o copo sozinho, por cima da sala: os brilhos do vidro e a água azul-céu, fraquinha e
+      // translúcida — a sala escura aparece através dela. (Um desenho só: antes eram quatro, e a câmera engasgava)
       const r = this.renderer;
+      if (!this.cenaCopo) this.cenaCopo = new THREE.Scene();
       this.vidroCopo.visible = this.aguaCopo.visible = true;
-      r.render(this.cena, cam); copiar(cc);                              // 1) a sala nítida, com o copo de verdade
-      if (!this.cenaCopo) this.cenaCopo = new THREE.Scene();             // 2) a silhueta do copo, em branco, sobre transparente
-      this.sombraCopo.visible = this.causticaCopo.visible = false;
-      this.cena.remove(g); this.cenaCopo.add(g); this.cenaCopo.overrideMaterial = this.mascaraCopo;
-      r.setClearColor(0x000000, 0); r.render(this.cenaCopo, cam);
-      this.cenaCopo.overrideMaterial = null; this.cenaCopo.remove(g); this.cena.add(g);
-      const q = cc.getContext("2d");
-      q.globalCompositeOperation = "destination-in"; q.drawImage(fonte, 0, 0);   // 3) fica só o que está dentro da silhueta,
-      // escurecido como a sala em volta (o mesmo véu): através do copo se vê a mesma sala escura
-      const veu = this.palco.querySelector(".lab-veu"), op = veu ? +getComputedStyle(veu).opacity || 0 : 0;
-      q.globalCompositeOperation = "source-atop"; q.fillStyle = `rgba(11,17,28,${op})`; q.fillRect(0, 0, cc.width, cc.height);
-      // 4) os brilhos do vidro e da água (só os reflexos, somados por cima), sem véu: o copo continua com brilho
-      const agua = this.aguaCopo, mAgua = agua.material; agua.material = this.aguaBrilho;
-      this.cena.remove(g); this.cenaCopo.add(g); r.render(this.cenaCopo, cam); this.cenaCopo.remove(g); this.cena.add(g);
+      this.sombraCopo.visible = this.causticaCopo.visible = false;   // (a sombra e a cáustica ficam na sala, embaixo)
+      const agua = this.aguaCopo, mAgua = agua.material; agua.material = this.aguaCeu;
+      this.cena.remove(g); this.cenaCopo.add(g);
+      // (sobre preto, e a camada se soma à sala — mix-blend-mode screen —: o preto some, ficam os brilhos e o azul da água)
+      r.setClearColor(0x000000, 1); r.render(this.cenaCopo, cam); r.setClearColor(0x000000, 0);
+      cc.style.mixBlendMode = "screen";
+      this.cenaCopo.remove(g); this.cena.add(g);
       agua.material = mAgua; this.sombraCopo.visible = this.causticaCopo.visible = true;
-      q.globalCompositeOperation = "lighter"; q.drawImage(fonte, 0, 0);
-      q.globalCompositeOperation = "source-over";
+      copiar(cc);
       this.copoNaTela = true;
     } else if (cc && this.objDestaque()
                && (!this.rot.destaqueSe || this.rot.destaqueSe())) {
       // o objeto em destaque (o cavalete de Lewis, no 7; o cilindro do gás, no 7.1): a sala nítida, recortada pela silhueta
       // dele — sem o véu nem o desfoque
       const r = this.renderer, cav = this.objDestaque();
+      cc.style.mixBlendMode = "normal";   // (aqui a camada é a sala nítida recortada: por cima, normal)
       r.render(this.cena, cam); copiar(cc);
       if (!this.cenaCopo) this.cenaCopo = new THREE.Scene();
       const pai = cav.parent; pai.remove(cav); this.cenaCopo.add(cav); this.cenaCopo.overrideMaterial = this.mascaraCopo;
@@ -14921,9 +15002,9 @@ const Lab = {
     return {
       desde: "dialogo10_8",
       cam: () => {
-        if (!t0) return this.QUIZ_MOL;
+        const Q = this.QUIZ_MOL[this.ori()]; if (!t0) return Q;
         const s = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-        return this.misturar(this.RESUMO, this.QUIZ_MOL, s((performance.now() - t0) / 1500));
+        return this.misturar(this.RESUMO, Q, s((performance.now() - t0) / 1500));
       }
     };
   },
@@ -14933,9 +15014,21 @@ const Lab = {
     return {
       desde: "dialogo10_12",
       cam: () => {
-        if (!t0) return this.QUIZ_LEWIS;
+        const o = this.ori(), Q = this.QUIZ_LEWIS[o]; if (!t0) return Q;
         const s = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-        return this.misturar(this.QUIZ_MOL, this.QUIZ_LEWIS, s((performance.now() - t0) / 1500));
+        return this.misturar(this.QUIZ_MOL[o], Q, s((performance.now() - t0) / 1500));
+      }
+    };
+  },
+  // as poliatômicas (do cartão da nota do quiz de Lewis em diante): a câmera vai da posição do quiz de Lewis para a da
+  // capa (1,5s — CAPA), no lugar da tela que virava. t0: quando começou (sem t0 — entrando direto —, ela já está lá)
+  roteiroPoli(t0 = 0) {
+    return {
+      desde: "dialogo10_12",
+      cam: () => {
+        const o = this.ori(), Q = this.CAPA[o]; if (!t0) return Q;
+        const s = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+        return this.misturar(this.QUIZ_LEWIS[o], Q, s((performance.now() - t0) / 1500));
       }
     };
   },
@@ -15347,7 +15440,10 @@ const Lab = {
       // os brilhos da água (a superfície e o menisco refletindo o estúdio), somados por cima, como o vidro — ver desenhar
       this.aguaBrilho = new T.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0, clearcoat: 1, clearcoatRoughness: 0,
         specularIntensity: 1, envMapIntensity: 1.4, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
-      this.copoMats = [vidroC, this.aguaBrilho];   // (o reflexo do estúdio entra quando o WebGL é criado — ver desenhar; o da água é o da própria sala)
+      // a água vista na camada do copo: azul-céu fraquinho, translúcida, com um leve brilho próprio e o reflexo do estúdio
+      this.aguaCeu = new T.MeshPhysicalMaterial({ color: 0xa6dbff, transparent: true, opacity: .34, roughness: .05, metalness: 0,
+        clearcoat: 1, clearcoatRoughness: .05, emissive: 0x5cb6f0, emissiveIntensity: .32, envMapIntensity: .8, depthWrite: false });
+      this.copoMats = [vidroC, this.aguaBrilho, this.aguaCeu];   // (o reflexo do estúdio entra quando o WebGL é criado — ver desenhar; o da água é o da própria sala)
       const luzCopo = new T.PointLight(0xffe6c0, 2.4, 6, 2); luzCopo.position.set(3.7, 2.3, 2.9); cena.add(luzCopo);
       const luzFrente = new T.PointLight(0xdfeeff, 1.2, 4, 2); luzFrente.position.set(2.3, 1.7, 2.6); cena.add(luzFrente);   // (de frente para o copo, do lado da câmera)
     }
@@ -16181,7 +16277,7 @@ const Aluno = {
 };
 document.getElementById("popNomeCampo").addEventListener("input", e => { document.getElementById("popNomeOk").disabled = !e.target.value.trim(); });
 document.getElementById("popNomeForm").addEventListener("submit", e => { e.preventDefault(); Aluno.confirmar(); });
-document.getElementById("btnIniciar").addEventListener("click", () => Aluno.pedir(() => mostrarTela(pagina1)));
+document.getElementById("btnIniciar").addEventListener("click", () => Aluno.pedir(() => Lab.entrarDaCapa()));   // (sem o cubo: a câmera da capa vira até o começo do app)
 // celular deitado: a camada "Gire o celular" cobre o app (CSS) e a narração pausa; onde dá (app instalado, tela cheia),
 // a tela já fica travada em pé
 (() => {
@@ -16338,10 +16434,10 @@ OndeParou.iniciar();
   Player.carregar = function (...a) {
     const v = ca.apply(this, a), i7 = NARRACOES.findIndex(n => n.id === "dialogo7");
     // (do 10 em diante, a câmera no HCl; do 9, no nitrogênio; do 8, no oxigênio; do 7.1, no cloro; no 7 e no 7.A, no cavalete)
-    const i71 = NARRACOES.findIndex(n => n.id === "dialogo7_1");
+    const i71 = NARRACOES.findIndex(n => n.id === "dialogo7_1"), iP = NARRACOES.findIndex(n => n.id === "dialogo11");
     const i8 = NARRACOES.findIndex(n => n.id === "dialogo8"), i9 = NARRACOES.findIndex(n => n.id === "dialogo9"), i10 = NARRACOES.findIndex(n => n.id === "dialogo10"), iR = NARRACOES.findIndex(n => n.id === "dialogo10_1"), iQ = NARRACOES.findIndex(n => n.id === "dialogo10_8"), iL = NARRACOES.findIndex(n => n.id === "dialogo10_12");
     if (i7 >= 0 && this.indice >= i7 && !Lab.rot)
-      Lab.seguir(iL >= 0 && this.indice >= iL ? Lab.roteiroLewis() : iQ >= 0 && this.indice >= iQ ? Lab.roteiroQuiz() : iR >= 0 && this.indice >= iR ? Lab.roteiroResumo() : i10 >= 0 && this.indice >= i10 ? Cena8.ROTEIRO_10 : i9 >= 0 && this.indice >= i9 ? Cena8.ROTEIRO_9
+      Lab.seguir(iP >= 0 && this.indice >= iP ? Lab.roteiroPoli() : iL >= 0 && this.indice >= iL ? Lab.roteiroLewis() : iQ >= 0 && this.indice >= iQ ? Lab.roteiroQuiz() : iR >= 0 && this.indice >= iR ? Lab.roteiroResumo() : i10 >= 0 && this.indice >= i10 ? Cena8.ROTEIRO_10 : i9 >= 0 && this.indice >= i9 ? Cena8.ROTEIRO_9
         : i8 >= 0 && this.indice >= i8 ? Cena8.ROTEIRO_LAB : i71 >= 0 && this.indice >= i71 ? Cena71.ROTEIRO_LAB : Cena7.ROTEIRO_LAB);
     return v;
   };
