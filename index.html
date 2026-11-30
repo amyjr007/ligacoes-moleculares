@@ -1753,7 +1753,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v455 · 30/11/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v456 · 30/11/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -15440,10 +15440,33 @@ const Lab = {
       // os brilhos da água (a superfície e o menisco refletindo o estúdio), somados por cima, como o vidro — ver desenhar
       this.aguaBrilho = new T.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0, clearcoat: 1, clearcoatRoughness: 0,
         specularIntensity: 1, envMapIntensity: 1.4, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
-      // a água vista na camada do copo: azul-céu fraquinho, translúcida, com um leve brilho próprio e o reflexo do estúdio
-      this.aguaCeu = new T.MeshPhysicalMaterial({ color: 0xa6dbff, transparent: true, opacity: .34, roughness: .05, metalness: 0,
-        clearcoat: 1, clearcoatRoughness: .05, emissive: 0x5cb6f0, emissiveIntensity: .32, envMapIntensity: .8, depthWrite: false });
-      this.copoMats = [vidroC, this.aguaBrilho, this.aguaCeu];   // (o reflexo do estúdio entra quando o WebGL é criado — ver desenhar; o da água é o da própria sala)
+      // a água vista na camada do copo: azul oceano. Mais funda (escura e saturada) embaixo e no meio, onde há mais água;
+      // mais clara em cima e nas bordas (Fresnel); a superfície e o menisco refletem a luz. Na camada (somada à sala —
+      // screen), o escuro deixa a sala aparecer e o azul brilha por cima
+      this.aguaCeu = new T.ShaderMaterial({
+        toneMapped: false,
+        vertexShader: `varying vec3 vPos; varying vec3 vObjN; varying vec3 vN; varying vec3 vVista;
+          void main() { vPos = position; vObjN = normal; vN = normalize(normalMatrix * normal);
+            vec4 mv = modelViewMatrix * vec4(position, 1.0); vVista = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `varying vec3 vPos; varying vec3 vObjN; varying vec3 vN; varying vec3 vVista;
+          void main() {
+            float h = clamp((vPos.y - 0.21) / 1.74, 0.0, 1.0);
+            float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vVista))), 2.2);
+            vec3 fundo = vec3(0.0, 0.10, 0.24), meio = vec3(0.0, 0.27, 0.50), alto = vec3(0.03, 0.42, 0.66);
+            vec3 cor = mix(fundo, meio, smoothstep(0.0, 0.55, h));
+            cor = mix(cor, alto, smoothstep(0.55, 1.0, h));
+            cor *= 0.78 + 0.22 * (1.0 - fres);                       // (o meio, mais espesso, um pouco mais fundo)
+            cor += vec3(0.05, 0.38, 0.60) * fres * 0.9;               // (as bordas clareiam)
+            float lado = vPos.x / 1.1;                                // (a luz da sala vem de um lado: um véu claro vertical)
+            cor += vec3(0.04, 0.20, 0.30) * smoothstep(0.35, 0.75, lado) * (1.0 - smoothstep(0.75, 0.98, lado));
+            float topo = smoothstep(0.75, 0.95, vObjN.y);             // a superfície: azul claro, com o reflexo da luz
+            cor = mix(cor, vec3(0.10, 0.50, 0.74) + vec3(0.25, 0.35, 0.35) * fres, topo * 0.85);
+            float men = smoothstep(0.965, 0.995, h) * (1.0 - topo);   // o menisco: uma linha clara junto da borda
+            cor += vec3(0.35, 0.70, 0.90) * men * 0.7;
+            gl_FragColor = vec4(cor, 1.0);
+          }`
+      });
+      this.copoMats = [vidroC, this.aguaBrilho];   // (o reflexo do estúdio entra quando o WebGL é criado — ver desenhar; o da água é o da própria sala)
       const luzCopo = new T.PointLight(0xffe6c0, 2.4, 6, 2); luzCopo.position.set(3.7, 2.3, 2.9); cena.add(luzCopo);
       const luzFrente = new T.PointLight(0xdfeeff, 1.2, 4, 2); luzFrente.position.set(2.3, 1.7, 2.6); cena.add(luzFrente);   // (de frente para o copo, do lado da câmera)
     }
