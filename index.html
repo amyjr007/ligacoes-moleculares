@@ -1764,7 +1764,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v462 · 30/11/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v463 · 01/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3083,7 +3083,10 @@ const NARRACOES = [
     inicio: () => { if (!Palco.el.firstElementChild) Cena4.montarFinal(); },
     eventos: [
       { tempo: 9.04,  acao: () => Lupa.realcar("h") },     // "dois hidrogênios": os dois H de uma molécula da lupa crescem
-      { tempo: 10.32, acao: () => Lupa.realcar("o") }      // "um oxigênio": os H voltam e o O cresce por 1s
+      { tempo: 10.32, acao: () => Lupa.realcar("o") },     // "um oxigênio": os H voltam e o O cresce por 1s
+      { tempo: 15,    acao: () => Cena4.apagarFrase() },   // "É formada por aglomerados..." se apaga de trás para frente
+      // "cada substância tem uma combinação específica de átomos": a frase nova, digitada no lugar (até 20s)
+      { tempo: 16.6,  acao: () => Cena4.novaFrase("“Cada substância molecular tem uma combinação de átomos diferente em sua molécula”", 3.4) }
     ],
     aoFim: () => ui.modoQuiz(true) },                      // o play vira o botão "Quiz"
   // depois do quiz: o botão "Continuar" do cartão da nota traz esta narração, com o título "Moléculas"
@@ -5574,6 +5577,21 @@ const Cena4 = {
       Palco.animar(ch, [{ scale: "1", color: getComputedStyle(ch).color }, { scale: "1.12", color: "#FFC24B", textShadow: "0 0 14px rgba(255,194,75,.45)" }],
         { duracao: dur, atraso: i * passo, easing: "ease-out", fill: "forwards" });
     });
+  },
+  // a frase de cima se apaga de trás para frente, letra a letra, em dur segundos (áudio 5, 15s)
+  apagarFrase(dur = .9) {
+    const f = this.$(".c3-frase"); if (!f || f.dataset.apagando) return;
+    f.dataset.apagando = "1"; Palco.pararCursor(); f.classList.remove("com-cursor", "digita");
+    const letras = [...f.querySelectorAll(".ch")].reverse(), passo = dur / Math.max(letras.length, 1);
+    letras.forEach((ch, k) => Palco.animar(ch, [{ opacity: 1 }, { opacity: 1 }], { duracao: .02, atraso: k * passo, fill: "none" })
+      .finished.then(() => ch.remove(), () => {}));
+  },
+  // no lugar dela, outra frase, digitada (áudio 5, 16,6s)
+  novaFrase(texto, dur) {
+    const f = this.$(".c3-frase"); if (!f) return;
+    f.getAnimations({ subtree: true }).forEach(a => a.cancel());   // (o que restou do apagar sai na hora)
+    delete f.dataset.apagando; f.textContent = "";
+    Palco.digitar(f, texto, dur);
   },
   // uma ação na molécula da frente (a do roteiro): "salto" ou "giro" (360° em volta do eixo vertical)
   acao(nome) {
@@ -14939,7 +14957,11 @@ const Lab = {
   // a parede dos cilindros de gás: o meio (x), o meio da espessura (z), a largura e a distância entre os cilindros (m)
   PAREDE_GAS: { x: 1.28, z: -1.85, larg: 2.0, passo: .38 },
   // a câmera de frente para a parede dos cilindros, depois da virada do 7.1 (combinada no editor)
-  OLHAR_GAS: { pos: [1.233, 1.065, 0.323], alvo: [1.233, 1.028, -0.676], fov: 30 },   // (relatório do 7.1A em 6,9s)
+  // (no celular há três posições de câmera em relação ao fundo, nos ajustes da professora: 1, a da capa — CAPA.retrato —;
+  //  2, a do áudio 0 — CAM.retrato —; 3, esta: a da virada do 7.1, de cima e de longe, olhando a parede dos cilindros)
+  OLHAR_GAS_DEITADA: { pos: [1.233, 1.065, 0.323], alvo: [1.233, 1.028, -0.676], fov: 30 },   // (relatório do 7.1A em 6,9s)
+  OLHAR_GAS_RETRATO: { pos: [1.304, 2.045, 3.263], alvo: [1.287, 1.853, 2.266], fov: 30 },    // (posição 3 — relatório do 7.1 em 18,5s, celular)
+  get OLHAR_GAS() { return this.ori() === "retrato" ? this.OLHAR_GAS_RETRATO : this.OLHAR_GAS_DEITADA; },
   // o zoom no cilindro do cloro (áudio 7.1, 18s — relatório do 7.1A em 7,5s)
   ZOOM_CLORO: { pos: [0.709, 1.223, -0.580], alvo: [0.709, 1.187, -1.579], fov: 30 },
   // a câmera do resumo interativo (provisória: a parede de azulejos ao lado do HCl — trocar pela posição combinada no editor)
