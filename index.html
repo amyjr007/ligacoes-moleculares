@@ -1764,7 +1764,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v461 · 30/11/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v462 · 30/11/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -5600,7 +5600,7 @@ const Cena4 = {
     q.animar(s, "h0", 1.35, d, 0);
     q.animar(s, "h0", 1, d, passo);      q.animar(s, "escalaO", 1.3, d, passo);
     q.animar(s, "escalaO", 1, d, 2 * passo); q.animar(s, "h1", 1.35, d, 2 * passo);
-    q.animar(s, "h1", 1, d, total - d);                              // tudo no tamanho normal ao fim
+    q.animar(s, "h1", 1, d, 2 * passo + d + .5);                     // o H da direita fica grande 0,5s e volta (o O já voltou)
   },
   hMaiores() { if (this.m) this.q.animar(this.m.userData.est, "escalaH", 1.35, .4); },
   simboloH() { if (!this.m) return; this.q.rotular(this.m); this.q.animar(this.m.userData.est, "rotH", 1, .8); },
@@ -5713,7 +5713,8 @@ const Cena4R = {
     const caixa = this.$(".c5-copo");
     caixa.style.top = frase ? `${frase.offsetTop + frase.offsetHeight + 6}px` : "28%";
     this.ctx = Copo.montar(caixa, this.criarRoteiro(id));
-    if (this.ctx) Lab.seguir(this.roteiroLab());
+    // (o fundo é a sala inteira, na câmera combinada, embaçada e com o véu de sempre — como no começo do "Regra do Octeto" —, e
+    //  não mais a sala presa ao copo, que ficava 92% escura: era só a parede da bancada. O roteiroLab segue valendo para a 6)
   },
 
   // o copo desta cena está no laboratório: a câmera da sala copia, quadro a quadro, a câmera da cena do copo — passada
@@ -5942,7 +5943,8 @@ const Cena6 = {
     caixa.style.top = titulo ? `${titulo.offsetTop + titulo.offsetHeight + 6}px` : "18%";
     caixa.style.opacity = 1;                       // o que aparece aos poucos é o que está dentro da cena
     this.ctx = Copo.montar(caixa, this.roteiro());
-    if (this.ctx) Lab.seguir(Cena4R.roteiroLab(this.ctx, ["dialogo6"]));   // (o copo na bancada do laboratório, como na 4R)
+    // (o fundo: a sala inteira, na câmera combinada — como na 4R e no começo do "Regra do Octeto", que vem logo depois —,
+    //  e não mais a sala presa ao copo, 92% escura)
   },
 
   roteiro() {
@@ -15068,11 +15070,11 @@ const Lab = {
       copiar(cc);
       clearTimeout(this.tLimpa); cc.style.transition = "none"; cc.style.opacity = "1";   // (o copo: na hora — sem ele, a sala não tem copo)
       this.copoNaTela = "copo";
-    } else if (cc && this.objDestaque()
-               && (!this.rot.destaqueSe || this.rot.destaqueSe())) {
-      // o objeto em destaque (o cavalete de Lewis, no 7; o cilindro do gás, no 7.1): a sala nítida, recortada pela silhueta
-      // dele — sem o véu nem o desfoque
-      const r = this.renderer, cav = this.objDestaque();
+    }
+    // o objeto em destaque (o cavalete de Lewis, no 7; o cilindro do gás, no 7.1): a sala nítida, recortada pela silhueta
+    // dele — sem o véu nem o desfoque — numa camada por cima
+    const recortar = cav => {
+      const r = this.renderer;
       cc.style.mixBlendMode = "normal";   // (aqui a camada é a sala nítida recortada: por cima, normal)
       r.render(this.cena, cam); copiar(cc);
       if (!this.cenaCopo) this.cenaCopo = new THREE.Scene();
@@ -15080,6 +15082,12 @@ const Lab = {
       r.setClearColor(0x000000, 0); r.render(this.cenaCopo, cam);
       this.cenaCopo.overrideMaterial = null; this.cenaCopo.remove(cav); pai.add(cav);
       const q = cc.getContext("2d"); q.globalCompositeOperation = "destination-in"; q.drawImage(fonte, 0, 0); q.globalCompositeOperation = "source-over";
+    };
+    const destaque = !separar && cc && this.objDestaque() && (!this.rot.destaqueSe || this.rot.destaqueSe()) ? this.objDestaque() : null;
+    if (separar && cc) {
+      // (o copo: já desenhado acima)
+    } else if (destaque) {
+      recortar(destaque); this.cavSaindo = destaque;
       // (o destaque entra em fade: a sala escura e embaçada vai clareando no lugar dele)
       clearTimeout(this.tLimpa);
       if (this.copoNaTela !== "destaque") { cc.style.transition = "none"; cc.style.opacity = "0"; void cc.offsetWidth; }
@@ -15087,10 +15095,14 @@ const Lab = {
       this.copoNaTela = "destaque";
     } else if (cc && this.copoNaTela) {
       // (o destaque sai em fade — ele escurece e embaça junto com a sala —; o copo, na hora)
-      const limpar = () => { if (!this.copoNaTela) cc.getContext("2d").clearRect(0, 0, cc.width, cc.height); };
-      if (this.copoNaTela === "destaque") { cc.style.transition = "opacity .8s ease"; cc.style.opacity = "0"; clearTimeout(this.tLimpa); this.tLimpa = setTimeout(limpar, 850); }
-      else { cc.style.transition = "none"; cc.style.opacity = "1"; this.copoNaTela = false; limpar(); }
-      this.copoNaTela = false;
+      // (no fade, o recorte segue a câmera: parado, com a câmera andando — a virada do 7.1 —, o cavalete ficava em dobro)
+      const limpar = () => { if (this.copoNaTela === "saindo") { cc.getContext("2d").clearRect(0, 0, cc.width, cc.height); this.copoNaTela = false; } };
+      if (this.copoNaTela === "destaque") {
+        cc.style.transition = "opacity .8s ease"; cc.style.opacity = "0"; clearTimeout(this.tLimpa); this.tLimpa = setTimeout(limpar, 850);
+        this.copoNaTela = "saindo";
+      }
+      if (this.copoNaTela === "saindo") { if (this.cavSaindo) recortar(this.cavSaindo); }
+      else { cc.style.transition = "none"; cc.style.opacity = "1"; this.copoNaTela = false; cc.getContext("2d").clearRect(0, 0, cc.width, cc.height); }
     }
     cv.classList.add("pronto"); this.palco.classList.add("com-lab");
     this.hud();
