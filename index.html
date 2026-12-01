@@ -1773,7 +1773,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v465 · 01/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v466 · 01/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3178,35 +3178,37 @@ const NARRACOES = [
   { id: "dialogo7_4", titulo: "Cloro: família 7A", src: "audio/audio_moleculas_7.4.mp3",
     inicio: () => Cena71.montarSeparados(),                // pela navegação rápida: os dois átomos de Cl separados no centro
     eventos: [
-      // (áudio regravado na ElevenLabs em 29/11/2026; os tempos vêm das marcas do texto — ferramentas/tempos/7.4.json)
-      { tempo: 0,    acao: () => { Cena71.tirarOcteto(); Cena71.realcarTitulo(".c71-nome"); } },          // o texto sai; "Cloro" cresce
-      { tempo: 0.8,  acao: () => { Cena71.realcarTitulo(".c71-nome", false); Cena71.realcarTitulo(".fam"); } }, // "família 7A": "Cloro" volta; "Família 7A" cresce
-      // os 7 elétrons de valência montam a estrutura de Lewis no Cl da esquerda (o elétron sozinho fica de frente para o outro Cl).
-      { tempo: 5.04,  acao: () => Cena74.mostrar(6.8, "A", { doAtomo: true }) },   // "7 elétrons": saem do Cl e sobem para a fileira abaixo do título (até 6,8s)
-      { tempo: 10.7,  acao: () => Cena74.escurecerAtomo("B") },  // "começando pelo cloro da esquerda": o Cl da direita esmaece (90%)
-      { tempo: 15.64, acao: () => Cena74.hund() },              // "regra de Rund": "Vamos adaptar a regra de Hund…" embaixo dos elétrons espalhados
-      // a explicação ("um elétron em cada lado"): a mãozinha toca cada lado do Cl da esquerda, só mostrando — sem elétron e
-      // sem vibrar —: em cima, à esquerda, embaixo e à direita; some aos 24s
-      { tempo: 21.9,  acao: () => Cena83.tocar("cima", null, true) },
-      { tempo: 22.4,  acao: () => Cena83.tocar("fora", null, true) },
-      { tempo: 22.9,  acao: () => Cena83.tocar("baixo", null, true) },
-      { tempo: 23.4,  acao: () => Cena83.tocar("frente", null, true) },
-      { tempo: 24,    acao: () => Cena83.tirarMao() },
+      // (áudio regravado na ElevenLabs em 01/12/2026; os tempos vêm das marcas do texto — ferramentas/tempos/7.4.json)
+      { tempo: 0,    acao: () => { Cena71.tirarOcteto(); Cena75.tirarStatus(); Cena71.realcarTitulo(".c71-nome"); } },   // a frase e o "Átomos Instáveis" saem juntos, em fade; "Cloro" cresce
+      { tempo: 0.92, acao: () => { Cena71.realcarTitulo(".c71-nome", false); Cena71.realcarTitulo(".fam"); } }, // "família 7A": "Cloro" volta; "Família 7A" cresce
+      // "7 pro cloro da esquerda": os 7 elétrons saem do Cl da esquerda e sobem para a fileira abaixo do título (até 9,3s)
+      { tempo: 7.6,   acao: () => Cena74.mostrar(9.3, "A", { doAtomo: true }) },
+      // "7 pro cloro da direita": os 7 saem do Cl da direita e descem para a fileira de baixo (até 11,6s)
+      { tempo: 9.84,  acao: () => Cena74.mostrar(11.6, "B", { doAtomo: true, embaixo: true }) },
+      { tempo: 21.36, acao: () => Cena74.hund() },              // "regra de hund": "Vamos adaptar a regra de Hund…" embaixo dos elétrons da fileira de cima
+      // "Vamos organizar 1º o cloro da esquerda": o Cl da direita (e os 7 elétrons dele) esmaece; o aluno é quem faz esse
+      { tempo: 27.76, acao: () => { Cena74.escurecerAtomo("B"); Cena74.esmaecerFileira("B"); } },
+      // "um elétron em cada um dos quatro lados": a mãozinha toca cada lado do Cl da esquerda, só mostrando — sem elétron e
+      // sem vibrar —: em cima, à esquerda, embaixo e à direita; some aos 34,8s
+      { tempo: 32.6,  acao: () => Cena83.tocar("cima", null, true) },
+      { tempo: 33.1,  acao: () => Cena83.tocar("fora", null, true) },
+      { tempo: 33.6,  acao: () => Cena83.tocar("baixo", null, true) },
+      { tempo: 34.1,  acao: () => Cena83.tocar("frente", null, true) },
+      { tempo: 34.8,  acao: () => Cena83.tirarMao() },
       // Regra de Hund: primeiro um elétron em cada lado do Cl, e só depois os pares. Antes de cada um, a mãozinha toca no lado
       // em que ele cai (como no O₂): ela sai 0,5s antes e o elétron salta no toque — na palavra da contagem
-      { tempo: 34.14, acao: () => Cena83.tocar("cima", () => Cena74.saltar([0], "cima1")) },     // "Um": um para cima (34,64s)
-      { tempo: 35.38, acao: () => Cena83.tocar("fora", () => Cena74.saltar([1], "fora1")) },     // "dois": um para a esquerda (35,88s)
-      { tempo: 36.58, acao: () => Cena83.tocar("baixo", () => Cena74.saltar([2], "baixo1")) },   // "três": um para baixo (37,08s)
-      { tempo: 38.34, acao: () => Cena83.tocar("frente", () => Cena74.saltar([6], "frente")) },  // "4": o isolado, à direita, um pouco acima (38,84s)
-      { tempo: 42.18, acao: () => Cena83.tocar("cima", () => Cena74.emparelhar(3, 0, "cima"), false, "A", true) },   // os pares — "Um aqui": em cima (42,68s),
-      { tempo: 43.26, acao: () => Cena83.tocar("fora", () => Cena74.emparelhar(4, 1, "fora"), false, "A", true) },   // "aqui": à esquerda (43,76s)
-      { tempo: 44.3,  acao: () => Cena83.tocar("baixo", () => Cena74.emparelhar(5, 2, "baixo"), false, "A", true) }, // "e aqui": embaixo (44,8s)
-      { tempo: 45.64, acao: () => Cena83.tirarMao() },                                            // "Pronto!": a mãozinha sai
-      { tempo: 47.01, acao: () => Cena74.crescer([0, 1, 2, 3, 4, 5, 6]) },   // "Os 7 elétrons desse cloro": os 7 crescem com brilho
-      { tempo: 50.9,  acao: () => Cena74.rotuloIsolado() },   // "elétron desemparelhado", digitado acima do isolado, no âmbar do brilho dele
-      { tempo: 51.04, acao: () => { Cena74.crescer([0, 1, 2, 3, 4, 5], false); Cena74.crescer([6], true, 1.7); } }  // "um elétron desemparelhado": voltam; cresce só o isolado
+      { tempo: 35.74, acao: () => Cena83.tocar("cima", () => Cena74.saltar([0], "cima1")) },     // "Um": um para cima (36,24s)
+      { tempo: 36.62, acao: () => Cena83.tocar("fora", () => Cena74.saltar([1], "fora1")) },     // "2": um para a esquerda (37,12s)
+      { tempo: 37.42, acao: () => Cena83.tocar("baixo", () => Cena74.saltar([2], "baixo1")) },   // "3": um para baixo (37,92s)
+      { tempo: 38.22, acao: () => Cena83.tocar("frente", () => Cena74.saltar([6], "frente")) },  // "4": o isolado, à direita, um pouco acima (38,72s)
+      { tempo: 49.32, acao: () => Cena83.tocar("cima", () => Cena74.emparelhar(3, 0, "cima"), false, "A", true) },   // os pares — "Aqui": em cima (49,82s),
+      { tempo: 50.14, acao: () => Cena83.tocar("fora", () => Cena74.emparelhar(4, 1, "fora"), false, "A", true) },   // "Aqui": à esquerda (50,64s)
+      { tempo: 51.18, acao: () => Cena83.tocar("baixo", () => Cena74.emparelhar(5, 2, "baixo"), false, "A", true) }, // "aqui": embaixo (51,68s)
+      { tempo: 52.4,  acao: () => Cena83.tirarMao() },                                            // "Pronto!": a mãozinha sai
+      { tempo: 54.16, acao: () => Cena74.crescer([0, 1, 2, 3, 4, 5, 6]) },   // "os 7 elétrons foram alocados": os 7 crescem com brilho
+      { tempo: 58,    acao: () => { Cena74.rotuloIsolado(); Cena74.crescer([0, 1, 2, 3, 4, 5], false); Cena74.crescer([6], true, 1.7); } }  // "elétron desemparelhado": digitado acima do isolado, no âmbar do brilho dele; voltam os outros e cresce só o isolado
     ],
-    aoFim: () => Cena74.rotuloIsolado(false) },   // o "elétron desemparelhado" sai em fade
+    aoFim: () => { Cena74.rotuloIsolado(false); Cena74.tirarFileira("B"); } },   // o "elétron desemparelhado" sai em fade; a fileira do outro Cl, que o aluno vai fazer, também
   // os 7 elétrons do Cl da direita; no fim, o aluno junta os dois átomos
   { id: "dialogo7_5", titulo: "Juntando os dois cloros", src: "audio/audio_moleculas_7.5.mp3",
     inicio: () => { Cena71.montarSeparados(); Cena74.montarLewis("A"); },   // pela navegação rápida: o fim da 7.4
@@ -6913,7 +6915,9 @@ const Cena74 = {
     const ex = r.left + r.width / 2 - P.left, ey = r.top + r.height / 2 - P.top;
     // (o texto: em cima e à direita do elétron — 14,4% da largura para a direita e 5,7% da altura para cima de onde ficava,
     //  logo acima dele —, ajustes da professora; a reta sobe na diagonal, para a direita, até o começo dele)
-    Palco.adicionar(`<p class="c74-desemp" style="left:${ex + W * .144}px;top:${r.top - P.top - r.height * 1.3 - H * .057}px"></p>`);
+    // (celular em pé: 34,5% da largura para a direita e 6,8% da altura para cima — ajuste da professora no celular)
+    const [dx, dy] = Lab.ori() === "retrato" ? [.345, .068] : [.144, .057];
+    Palco.adicionar(`<p class="c74-desemp" style="left:${ex + W * dx}px;top:${r.top - P.top - r.height * 1.3 - H * dy}px"></p>`);
     const p = this.$(".c74-desemp");
     Palco.digitar(p, "elétron desemparelhado", 1.1, { cursor: false });
     // a reta: sai da borda do elétron (do tamanho que ele fica ao crescer, 1,7×) e vai até o começo do texto, desenhando-se
@@ -6921,6 +6925,14 @@ const Cena74 = {
     const d = Math.hypot(tx - ex, ty - ey) || 1, rr = r.width / 2 * 1.7 + 3, x1 = ex + (tx - ex) / d * rr, y1 = ey + (ty - ey) / d * rr;
     Palco.adicionar(`<svg class="c74-desemp-linha" aria-hidden="true"><line x1="${x1}" y1="${y1}" x2="${tx}" y2="${ty}" pathLength="1"/></svg>`);
     Palco.animar(this.$(".c74-desemp-linha line"), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duracao: .5, easing: "ease-out" });
+  },
+  // a fileira de elétrons de um conjunto esmaece (10%) junto com o átomo dele; tirarFileira: some de vez, em fade
+  esmaecerFileira(set = "B") {
+    const c = this.$(`.c74-eletrons[data-set="${set}"]`); if (c) Palco.animar(c, [{ opacity: 1 }, { opacity: .1 }], { duracao: .6, easing: "ease-in-out" });
+  },
+  tirarFileira(set = "B") {
+    const c = this.$(`.c74-eletrons[data-set="${set}"]`); if (!c) return;
+    Palco.animar(c, [{ opacity: .1 }, { opacity: 0 }], { duracao: .5 }).finished.then(() => c.remove(), () => {});
   },
   tirarHund() {
     const el = this.$(".c74-hund"); if (!el) return;
