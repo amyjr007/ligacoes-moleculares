@@ -1783,7 +1783,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v469 · 02/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v470 · 02/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3197,16 +3197,16 @@ const NARRACOES = [
   { id: "dialogo7_4", titulo: "Cloro: família 7A", src: "audio/audio_moleculas_7.4.mp3",
     inicio: () => { Cena71.montarFinal(); Cena71.estourar(0); Cena71.centralizar(0); },   // pela navegação rápida: a molécula de Cl₂ no meio
     eventos: [
-      // (áudio regravado na ElevenLabs em 02/12/2026, 4ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/7.4.json)
+      // (áudio regravado na ElevenLabs em 02/12/2026, 5ª versão — "E 7 pro cloro da direita"; os tempos vêm das marcas do texto — ferramentas/tempos/7.4.json)
       { tempo: 5.12,  acao: () => Cena82.maoQuebra() },   // "É só puxar aqui": a mãozinha aparece, aperta o átomo da direita e puxa
       { tempo: 6.2,   acao: () => Cena71.separar() },     // a quebra: os átomos se separam (até 6,9s, antes do "Assim!" aos 7,24s) e aparece "Átomos Instáveis"
       { tempo: 14.47, acao: () => { Cena75.tirarStatus(); Cena71.realcarTitulo(".c71-nome"); } },   // "O cloro": o "Átomos Instáveis" sai em fade; "Cloro" cresce
       { tempo: 15.28, acao: () => { Cena71.realcarTitulo(".c71-nome", false); Cena71.realcarTitulo(".fam"); } }, // "família 7A": "Cloro" volta; "Família 7A" cresce
       // "7 pro cloro da esquerda": os 7 elétrons saem do Cl da esquerda e sobem para a fileira abaixo do título (até 22,9s)
       { tempo: 21.5,  acao: () => Cena74.escurecerAtomo("B") },                                          // o Cl da direita escurece
-      { tempo: 21.72, acao: () => Cena74.mostrar(22.9, "A", { doAtomo: true }) },
+      { tempo: 21.64, acao: () => Cena74.mostrar(22.9, "A", { doAtomo: true }) },
       // "7 pro cloro da direita": os 7 saem do Cl da direita e descem para a fileira de baixo (até 25s)
-      { tempo: 23.8,  acao: () => Cena74.mostrar(25, "B", { doAtomo: true, embaixo: true }) },
+      { tempo: 23.76, acao: () => Cena74.mostrar(25, "B", { doAtomo: true, embaixo: true }) },
       { tempo: 23.2,  acao: () => { Cena74.escurecerAtomo("B", false); Cena74.escurecerAtomo("A"); } },   // o da direita clareia; o da esquerda escurece
       { tempo: 25.5,  acao: () => Cena121.silencio(1) },                                                  // o som para 1s e continua
       { tempo: 25.98, acao: () => Cena74.escurecerAtomo("A", false) },                                    // "Isso quer dizer...": os dois voltam ao normal
@@ -3215,76 +3215,72 @@ const NARRACOES = [
     // os 14 apagam; no lugar do play, o "OK" leva ao 7.4A
     aoFim: () => { ["A", "B"].forEach(c => Cena74.crescer([0, 1, 2, 3, 4, 5, 6], false, 1, c)); ui.semPlay(true); ui.modoEntendi(true, "OK"); } },   // "14 elétrons de valência": no lugar do play, o "OK" leva ao 7.4A
   // a Regra de Hund no Cl da esquerda
-  { id: "dialogo7_4A", titulo: "Organizando os elétrons do Cl", src: "audio/audio_moleculas_7.4A.mp3", semNav: true,
+  { id: "dialogo7_4A", titulo: "Organizando os elétrons de valência", src: "audio/audio_moleculas_7.4A.mp3",
+    // pela navegação rápida: os dois Cl separados, com os 7 elétrons de cada um nas fileiras (o fim do 7.4), sem "Átomos Instáveis"
+    inicio: () => { Cena71.montarSeparados(); Cena75.tirarStatus(); Cena74.mostrar(0, "A", { doAtomo: true }); Cena74.mostrar(0, "B", { doAtomo: true, embaixo: true }); },
     eventos: [
-      // (áudio gravado na ElevenLabs em 02/12/2026; os tempos vêm das marcas do texto — ferramentas/tempos/7.4A.json)
-      { tempo: 2.04,  acao: () => { Cena74.onda("A"); Cena74.onda("B", true); } },   // "esses elétrons": onda âmbar (os de cima da esquerda para a direita; os de baixo ao contrário)
-      { tempo: 2.84,  acao: () => Cena74.crescerAtomo("A") },    // "em cada átomo": o Cl da esquerda cresce por 0,5s
-      { tempo: 3.84,  acao: () => Cena74.crescerAtomo("B") },    // quando ele volta, o da direita
-      { tempo: 9.28,  acao: () => Cena74.hund() },               // "regra de hund": "Vamos adaptar a regra de Hund…" embaixo da fileira de cima
+      // (áudio regravado na ElevenLabs em 02/12/2026, 2ª versão — "É por isso que ele ficou aqui na frente"; tempos remapeados letra a letra; os tempos vêm das marcas do texto — ferramentas/tempos/7.4A.json)
+      { tempo: 2.04 ,  acao: () => { Cena74.onda("A"); Cena74.onda("B", true); } },   // "esses elétrons": onda âmbar (os de cima da esquerda para a direita; os de baixo ao contrário)
+      { tempo: 2.8  ,  acao: () => Cena74.crescerAtomo("A") },    // "em cada átomo": o Cl da esquerda cresce por 0,5s
+      { tempo: 3.76 ,  acao: () => Cena74.crescerAtomo("B") },    // quando ele volta, o da direita
+      { tempo: 7.8  ,   acao: () => Cena74.hund(5.28) },            // "Vamos adaptar a regra de Hund…", digitado embaixo da fileira de cima (até 13s)
       // "Vamos organizar 1º o cloro da esquerda": o Cl da direita (e os 7 elétrons dele) esmaece; o aluno é quem faz esse
-      { tempo: 16.76, acao: () => { Cena74.escurecerAtomo("B"); Cena74.esmaecerFileira("B"); } },
+      { tempo: 16.56, acao: () => { Cena74.escurecerAtomo("B"); Cena74.esmaecerFileira("B"); } },
       // "um elétron em cada um dos quatro lados": a mãozinha toca cada lado do Cl da esquerda, só mostrando
-      { tempo: 21.92, acao: () => Cena83.tocar("cima", null, true) },
-      { tempo: 22.42, acao: () => Cena83.tocar("fora", null, true) },
-      { tempo: 22.92, acao: () => Cena83.tocar("baixo", null, true) },
-      { tempo: 23.42, acao: () => Cena83.tocar("frente", null, true) },
-      { tempo: 24.1,  acao: () => Cena83.tirarMao() },
+      { tempo: 21.76, acao: () => Cena83.tocar("cima", null, true) },
+      { tempo: 22.26, acao: () => Cena83.tocar("fora", null, true) },
+      { tempo: 22.76, acao: () => Cena83.tocar("baixo", null, true) },
+      { tempo: 23.26, acao: () => Cena83.tocar("frente", null, true) },
+      { tempo: 23.94,  acao: () => Cena83.tirarMao() },
       // Regra de Hund: a mãozinha sai 0,5s antes e o elétron salta no toque — na palavra da contagem
-      { tempo: 25.02, acao: () => Cena83.tocar("cima", () => Cena74.saltar([0], "cima1")) },     // "Um" (25,52s)
-      { tempo: 25.82, acao: () => Cena83.tocar("fora", () => Cena74.saltar([1], "fora1")) },     // "2" (26,32s)
-      { tempo: 26.7,  acao: () => Cena83.tocar("baixo", () => Cena74.saltar([2], "baixo1")) },   // "3" (27,2s)
-      { tempo: 27.5,  acao: () => Cena83.tocar("frente", () => Cena74.saltar([6], "frente")) },  // "4": o isolado, à direita, um pouco acima (28s)
-      { tempo: 29.96, acao: () => Cena74.crescer([0, 1, 2, 6]) },    // "já foram 4 elétrons": os 4 crescem com brilho
-      { tempo: 31.92, acao: () => { Cena74.crescer([0, 1, 2, 6], false); Cena74.crescer([3, 4, 5]); } },   // "faltam 3": os 4 voltam; os 3 crescem
-      { tempo: 38.86, acao: () => Cena83.tocar("cima", () => Cena74.emparelhar(3, 0, "cima"), false, "A", true) },   // "Aqui": em cima (39,36s)
-      { tempo: 39.74, acao: () => Cena83.tocar("fora", () => Cena74.emparelhar(4, 1, "fora"), false, "A", true) },   // "Aqui": à esquerda (40,24s)
-      { tempo: 40.7,  acao: () => Cena83.tocar("baixo", () => Cena74.emparelhar(5, 2, "baixo"), false, "A", true) }, // "aqui": embaixo (41,2s)
-      { tempo: 41.92, acao: () => Cena83.tirarMao() },                                            // "Perfeito!": a mãozinha sai
-      { tempo: 44,    acao: () => Cena74.crescer([0, 1, 2, 3, 4, 5, 6]) },   // "os 7 elétrons foram alocados": os 7 crescem com brilho
-      { tempo: 47.6,  acao: () => { Cena74.rotuloIsolado(); Cena74.crescer([0, 1, 2, 3, 4, 5], false); Cena74.crescer([6], true, 1.7); } },   // "elétron desemparelhado": o rótulo âmbar com a reta; cresce só o isolado
-      { tempo: 54.02, acao: () => Cena83.tocar("frente", null, true) },   // "aqui na frente": a mãozinha aponta o isolado
-      { tempo: 55.6,  acao: () => Cena83.tirarMao() }
+      { tempo: 24.86, acao: () => Cena83.tocar("cima", () => Cena74.saltar([0], "cima1")) },     // "Um" (25,52s)
+      { tempo: 25.66, acao: () => Cena83.tocar("fora", () => Cena74.saltar([1], "fora1")) },     // "2" (26,32s)
+      { tempo: 26.54,  acao: () => Cena83.tocar("baixo", () => Cena74.saltar([2], "baixo1")) },   // "3" (27,2s)
+      { tempo: 27.34,  acao: () => Cena83.tocar("frente", () => Cena74.saltar([6], "frente")) },  // "4": o isolado, à direita, um pouco acima (28s)
+      { tempo: 29.72, acao: () => Cena74.crescer([0, 1, 2, 6]) },    // "já foram 4 elétrons": os 4 crescem com brilho
+      { tempo: 31.68, acao: () => { Cena74.crescer([0, 1, 2, 6], false); Cena74.crescer([3, 4, 5]); Cena83.tirarMao(); } },   // "faltam 3": os 4 voltam; os 3 crescem com brilho
+      { tempo: 32.68, acao: () => Cena74.crescer([3, 4, 5], false) },   // 1s depois os 3 voltam ao normal (não descem acesos)
+      { tempo: 38,    acao: () => Cena83.mostrarMao("cima", "A", true) },   // a mãozinha volta em fade in, perto de onde vai tocar
+      { tempo: 38.44, acao: () => Cena83.tocar("cima", () => Cena74.emparelhar(3, 0, "cima"), false, "A", true) },   // "Aqui": em cima (39,36s)
+      { tempo: 39.3,  acao: () => Cena83.tocar("fora", () => Cena74.emparelhar(4, 1, "fora"), false, "A", true) },   // "Aqui": à esquerda (40,24s)
+      { tempo: 40.22,  acao: () => Cena83.tocar("baixo", () => Cena74.emparelhar(5, 2, "baixo"), false, "A", true) }, // "aqui": embaixo (41,2s)
+      { tempo: 41.48, acao: () => Cena83.tirarMao() },                                            // "Perfeito!": a mãozinha sai
+      { tempo: 43.28,    acao: () => Cena74.crescer([0, 1, 2, 3, 4, 5, 6]) },   // "os 7 elétrons foram alocados": os 7 crescem com brilho
+      { tempo: 46.39,    acao: () => { Cena74.rotuloIsolado(true, "A", { fade: true }); Cena74.crescer([0, 1, 2, 3, 4, 5], false); Cena74.crescer([6], true, 1.7); } },   // "elétron desemparelhado": o rótulo âmbar (em fade in) com a reta; cresce e brilha só o isolado
+      { tempo: 52.58, acao: () => Cena83.tocar("frente", null, true) },   // "aqui na frente": a mãozinha aponta o isolado
+      { tempo: 54.36,  acao: () => Cena83.tirarMao() }
     ],
-    aoFim: () => { Cena74.rotuloIsolado(false); Cena71.esperarToque("dialogo7_4B"); } },   // o rótulo sai; a tela escurece: o toque leva ao 7.4B
+    // o rótulo sai; 1s depois, o 7.4B entra sozinho
+    aoFim: () => { Cena74.rotuloIsolado(false); ui.semPlay(true);
+                   const i = Player.indice; setTimeout(() => { if (Player.indice === i && Player.terminou) Player.seguirSozinho(); }, 1000 / Velocidade.v); } },
   // a vez do aluno: o Cl da direita
-  { id: "dialogo7_4B", titulo: "Sua vez: o outro cloro", src: "audio/audio_moleculas_7.4B.mp3", oculta: true,
+  { id: "dialogo7_4B", titulo: "Sua vez: o outro cloro", src: "audio/audio_moleculas_7.4B.mp3", semNav: true,
     eventos: [
       // (áudio gravado na ElevenLabs em 02/12/2026 — ferramentas/tempos/7.4B.json)
       { tempo: 0,    acao: () => { Cena74.crescer([6], false); Cena74.escurecerAtomo("B", false); Cena74.esmaecerFileira("B", false); } },   // o Cl da direita e os elétrons dele voltam; o isolado da esquerda volta ao normal
-      { tempo: 3.84, acao: () => Cena74.pulsarAtomo("B") },               // "outro cloro": o Cl da direita pulsa
-      { tempo: 9.02, acao: () => Cena83.tocar("frente", null, true, "B") },  // "na frente": a mãozinha mostra o lado da frente do Cl da direita
-      { tempo: 10.3, acao: () => Cena83.tirarMao() }
+      { tempo: 3.92, acao: () => Cena74.pulsarAtomo("B") },               // "outro cloro": o Cl da direita pulsa
+      { tempo: 8.7,  acao: () => Cena83.tocar("frente", null, true, "B") },  // "na frente": a mãozinha mostra o lado da frente do Cl da direita
+      { tempo: 10,   acao: () => Cena83.tirarMao() }
     ],
-    // os toques ficam livres: o aluno põe os 7 elétrons pela Regra de Hund; pronto: aplausos, fanfarra e confetes
+    // os toques ficam livres: o aluno põe os 7 elétrons pela Regra de Hund (tutorial: a mãozinha toca os 4 lados do Cl da
+    // direita e some; sem nenhum toque, repete de 3 em 3s). Pronto: o "right" com o brilho verde da conquista e a 7.5 sozinha
     aoFim: () => { Cena84.liberar({ sets: ["B"], qtd: 7, pares: ["cima", "fora", "baixo"], solitarios: ["frente"],
-                                   depois: () => { if (NARRACOES[Player.indice].id === "dialogo7_4B") Cena74.festaCl(); } });
-                   Cena84.lembrete(); } },
+                                   depois: () => { if (NARRACOES[Player.indice].id === "dialogo7_4B") { Player.terminou = true; Player.seguirSozinho(); } } });
+                   Cena84.lembrete({ set: "B", ciclo: true }); } },
   // os 7 elétrons do Cl da direita; no fim, o aluno junta os dois átomos
   { id: "dialogo7_5", titulo: "Juntando os dois cloros", src: "audio/audio_moleculas_7.5.mp3",
-    inicio: () => { Cena71.montarSeparados(); Cena74.montarLewis("A"); },   // pela navegação rápida: o fim da 7.4
+    inicio: () => { Cena71.montarSeparados(); return Promise.all([Cena74.montarLewis("A"), Cena74.montarLewis("B")]); },   // pela navegação rápida: os dois Cl organizados
     eventos: [
-      { tempo: 0,    acao: () => Cena74.crescer([6], false) },              // o isolado do Cl da esquerda (grande desde a 7.4) volta ao normal
-      // (áudio regravado na ElevenLabs em 29/11/2026; os tempos vêm das marcas do texto — ferramentas/tempos/7.5.json)
-      { tempo: 0.96, acao: () => { Cena74.escurecerAtomo("B", false); Cena74.pulsarAtomo("B"); } },   // "outro cloro": o Cl da direita volta (escurecido desde o 7.4) e pulsa
-      { tempo: 3.28, acao: () => Cena74.mostrar(4.5, "B", { doAtomo: true, embaixo: true }) },   // "7 elétrons": saem do Cl da direita e descem para a fileira de baixo (até 4,5s)
-      // Regra de Hund de novo: um elétron em cada lado, depois os pares. Antes de cada um, a mãozinha toca no lado em que ele
-      // cai (como no 7.4): ela sai 0,5s antes e o elétron salta no toque — na palavra da contagem
-      { tempo: 6.78,  acao: () => Cena83.tocar("cima", () => Cena74.saltar([0], "cima1", "B"), false, "B") },      // "Uum": um em cima (7,28s)
-      { tempo: 7.62,  acao: () => Cena83.tocar("fora", () => Cena74.saltar([1], "fora1", "B"), false, "B") },      // "dois": um do lado direito, o de fora (8,12s)
-      { tempo: 8.54,  acao: () => Cena83.tocar("baixo", () => Cena74.saltar([2], "baixo1", "B"), false, "B") },    // "trêêss": um embaixo (9,04s)
-      { tempo: 9.62,  acao: () => Cena83.tocar("frente", () => Cena74.saltar([6], "frente", "B"), false, "B") },   // "quatro": o da frente, à esquerda (10,12s)
-      { tempo: 12.86, acao: () => Cena83.tocar("cima", () => Cena74.emparelhar(3, 0, "cima", "B"), false, "B", true) },  // os pares — "Um aqui": em cima (13,36s),
-      { tempo: 13.9,  acao: () => Cena83.tocar("fora", () => Cena74.emparelhar(4, 1, "fora", "B"), false, "B", true) },  // "aqui": à direita (14,4s)
-      { tempo: 14.86, acao: () => Cena83.tocar("baixo", () => Cena74.emparelhar(5, 2, "baixo", "B"), false, "B", true) }, // "e aqui": embaixo (15,36s)
-      { tempo: 16,    acao: () => Cena83.tirarMao() },                                                             // "Pronto!": a mãozinha sai
-      { tempo: 18.44, acao: () => { Cena74.pulsarAtomo("A"); Cena74.pulsarAtomo("B"); } },               // "cada cloro": pulso nos dois Cl
-      { tempo: 19.6,  acao: () => ["A", "B"].forEach(c => Cena74.crescer([0, 1, 2, 3, 4, 5, 6], true, 1.45, c)) },  // "7 elétrons": os 7 de cada átomo crescem
-      { tempo: 22.16, acao: () => ["A", "B"].forEach(c => { Cena74.crescer([0, 1, 2, 3, 4, 5], false, 1, c); Cena74.crescer([6], true, 1.7, c); }) }  // "UM elétron desemparelhado": voltam; crescem os isolados
+      // (áudio regravado na ElevenLabs em 02/12/2026; os tempos vêm das marcas do texto — ferramentas/tempos/7.5.json)
+      // desde o começo o aluno já pode arrastar um Cl até o outro: o encaixe corta a narração, comemora e traz a 7.6
+      { tempo: 0,    acao: () => { Cena74.tirarHund(); ["A", "B"].forEach(c => Cena74.crescer([6], false, 1, c)); Cena75.liberar(); } },
+      { tempo: 1.68, acao: () => { Cena74.pulsarAtomo("A"); Cena74.pulsarAtomo("B"); } },                     // "cada cloro": pulso nos dois Cl
+      { tempo: 3.4,  acao: () => ["A", "B"].forEach(c => Cena74.crescer([0, 1, 2, 3, 4, 5, 6], true, 1.45, c)) },  // "7 elétrons": os 7 de cada átomo crescem
+      { tempo: 8.16, acao: () => ["A", "B"].forEach(c => { Cena74.crescer([0, 1, 2, 3, 4, 5], false, 1, c); Cena74.crescer([6], true, 1.7, c); }) },   // "UM elétron desemparelhado": voltam; crescem os isolados
+      { tempo: 19.6, acao: () => ["A", "B"].forEach(c => Cena74.crescer([6], false, 1, c)) }   // "Aproxime os átomos": os isolados voltam ao normal
     ],
-    // fim: "Regra de Hund" sai em fade, os isolados voltam ao normal e o play some:
-    // o aluno arrasta um Cl até o outro (o encaixe traz a 7.6)
-    aoFim: () => { Cena74.tirarHund(); ["A", "B"].forEach(c => Cena74.crescer([6], false, 1, c)); ui.semPlay(true); Cena75.liberar(); } },
+    // fim: o play some; o aluno arrasta um Cl até o outro (o encaixe traz a 7.6)
+    aoFim: () => { ui.semPlay(true); Cena75.liberar(); } },
   // toca só depois do encaixe dos dois Cl (o áudio ainda vai ser gravado)
   { id: "dialogo7_6", titulo: "A ligação do Cl₂", src: "audio/audio_moleculas_7.6.mp3", oculta: true,
     eventos: [
@@ -7013,15 +7009,15 @@ const Cena74 = {
     this.saltar([novo], lado, set, 1);   // vai para a 2ª casa do par
   },
   // "Vamos adaptar a regra de Hund pra distribuir os e⁻", digitada logo abaixo dos elétrons espalhados
-  hund() {
+  hund(dur = 2) {
     if (this.$(".c74-hund")) return;
     const e = this.els("A")[0], P = Palco.el;
     const y = e ? parseFloat(e.style.top) + e.offsetWidth * 1.8 : P.clientHeight * .25;
     Palco.adicionar(`<p class="c74-hund" style="top:${y}px"></p>`);
-    Palco.digitar(this.$(".c74-hund"), [{ texto: "Vamos adaptar a regra de Hund pra distribuir os e" }, { classe: "c82-sup", texto: "−", junto: true }], 2);
+    Palco.digitar(this.$(".c74-hund"), [{ texto: "Vamos adaptar a regra de Hund pra distribuir os e" }, { classe: "c82-sup", texto: "−", junto: true }], dur);
   },
   // 7.4, 50,9s: "elétron desemparelhado", digitado logo acima do elétron sozinho (o 7º) do Cl; ligar = false: sai em fade
-  rotuloIsolado(ligar = true, set = "A") {
+  rotuloIsolado(ligar = true, set = "A", { fade = false } = {}) {
     const velho = this.$(".c74-desemp");
     if (!ligar) {
       Palco.el.querySelectorAll(".c74-desemp, .c74-desemp-linha").forEach(el => Palco.animar(el, [{ opacity: 1 }, { opacity: 0 }], { duracao: .6, easing: "ease-in" }).finished.then(() => el.remove(), () => {}));
@@ -7036,7 +7032,8 @@ const Cena74 = {
     const [dx, dy] = Lab.ori() === "retrato" ? [.345, .068] : [.144, .057];
     Palco.adicionar(`<p class="c74-desemp" style="left:${ex + W * dx}px;top:${r.top - P.top - r.height * 1.3 - H * dy}px"></p>`);
     const p = this.$(".c74-desemp");
-    Palco.digitar(p, "elétron desemparelhado", 1.1, { cursor: false });
+    if (fade) { p.textContent = "elétron desemparelhado"; Palco.animar(p, [{ opacity: 0 }, { opacity: 1 }], { duracao: .6, easing: "ease-out" }); }
+    else Palco.digitar(p, "elétron desemparelhado", 1.1, { cursor: false });
     // a reta: sai da borda do elétron (do tamanho que ele fica ao crescer, 1,7×) e vai até o começo do texto, desenhando-se
     const t = p.getBoundingClientRect(), tx = t.left - P.left - 6, ty = t.top - P.top + t.height / 2;
     const d = Math.hypot(tx - ex, ty - ey) || 1, rr = r.width / 2 * 1.7 + 3, x1 = ex + (tx - ex) / d * rr, y1 = ey + (ty - ey) / d * rr;
@@ -7048,15 +7045,6 @@ const Cena74 = {
     const c = this.$(`.c74-eletrons[data-set="${set}"]`); if (!c) return;
     const de = getComputedStyle(c).opacity;
     Palco.animar(c, [{ opacity: de }, { opacity: on ? .1 : 1 }], { duracao: .6, easing: "ease-in-out" });
-  },
-  // 7.4B: o aluno completou o Cl da direita — aplausos, fanfarra e confetes; depois o "OK" leva adiante
-  festaCl() {
-    Palco.adicionar(`<div class="c4-verde"></div>`);
-    const v = Palco.el.lastElementChild;
-    v.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 1600, easing: "ease-out" }).finished.then(() => v.remove());
-    Confete.soltar({ de: "cantos" }); Confete.soltar({ de: "topo" });
-    ["audio/vfx/applause.mp3", "audio/funfare.mp3"].forEach(src => { try { new Audio(src).play().catch(() => {}); } catch (_) {} });
-    ui.semPlay(true); ui.modoEntendi(true, "OK");
   },
   tirarFileira(set = "B") {
     const c = this.$(`.c74-eletrons[data-set="${set}"]`); if (!c) return;
@@ -8026,6 +8014,13 @@ const Cena83 = {
         if (depois) depois();
       }, () => {});
   },
+  // a mãozinha aparece em fade in perto do lado em que vai tocar (o tocar seguinte parte dela)
+  mostrarMao(lado, set = "A", par = false, dur = .4) {
+    if (this.$(".c83-mao:not(.saindo)")) return;
+    const p = par ? Cena74.destino(lado, 1, set) : this.ponto(lado, set); if (!p) return;
+    Palco.adicionar(`<div class="c83-mao" style="left:${p[0] + 40}px;top:${p[1] + 50}px">${this.MAO}</div>`);
+    Palco.animar(this.$(".c83-mao:not(.saindo)"), [{ opacity: 0 }, { opacity: 1 }], { duracao: dur, fill: "forwards" });
+  },
   tirarMao() {
     // (marca como "saindo" em vez de tirar a classe: sem ela a mão perdia o tamanho e piscava gigante no fade)
     const mao = this.$(".c83-mao:not(.saindo)"); if (!mao) return;
@@ -8104,7 +8099,8 @@ const Cena84 = {
   },
   // fim do 9.4: passados 3s sem nenhum elétron colocado, "Toque pra distribuir os e⁻" embaixo dos átomos e a mãozinha
   // tocando em volta do N da esquerda, lado a lado (só a demonstração: nada acontece). Sai no 1º elétron colocado
-  lembrete() {
+  // set: em que átomo a mãozinha toca · ciclo: ela toca os 4 lados uma vez e some; sem nenhum elétron colocado, repete 3s depois
+  lembrete({ set = "A", ciclo = false } = {}) {
     const z = this.$(".c84-toques"); if (!z || !this.est) return;
     const nenhum = () => Object.values(this.est).every(s => s.n === 0);
     if (!nenhum()) return;
@@ -8120,7 +8116,12 @@ const Cena84 = {
       let i = 0;
       const passo = () => {
         if (!this.demo || !z.isConnected) return;
-        Cena83.tocar(lados[i++ % lados.length], null, true);
+        if (ciclo && i > 0 && i % lados.length === 0) {   // uma volta completa: a mão some e volta 3s depois
+          Cena83.tirarMao(); i = 0;
+          espera(3).then(passo, () => {});
+          return;
+        }
+        Cena83.tocar(lados[i++ % lados.length], null, true, set);
         espera(1.1).then(passo, () => {});
       };
       passo();
@@ -16784,7 +16785,10 @@ document.getElementById("btnQuiz").addEventListener("click", () => Quiz.abrir())
 document.getElementById("btnEntendi").addEventListener("click", e => {
   const b = e.currentTarget; if (b.dataset.espocando) return; b.dataset.espocando = "1";
   // (o próximo áudio só depois do estouro: a troca de narração esconde o botão, e o estouro não aparecia)
-  Espoca.botao(b).then(() => { ui.modoEntendi(false); b.getAnimations().forEach(a => a.cancel()); delete b.dataset.espocando; Player.seguirSozinho(); });
+  // atrasoOk (na narração): quantos segundos esperar, depois do estouro, antes da próxima narração (7.4A: 1s)
+  const i = Player.indice, atraso = (NARRACOES[i] || {}).atrasoOk || 0;
+  Espoca.botao(b).then(() => { ui.modoEntendi(false); b.getAnimations().forEach(a => a.cancel()); delete b.dataset.espocando;
+    if (atraso) setTimeout(() => { if (Player.indice === i) Player.seguirSozinho(); }, atraso * 1000); else Player.seguirSozinho(); });
 });
 
 /* ---------- Navegação rápida (sumário) ---------- */
