@@ -1783,7 +1783,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v468 · 02/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v469 · 02/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3177,44 +3177,43 @@ const NARRACOES = [
   { id: "dialogo7_3", titulo: "Resposta: Cl₂", src: "audio/audio_moleculas_7.3.mp3", oculta: true,
     inicio: () => Cena71.montarFinal(),
     eventos: [
-      // (áudio regravado na ElevenLabs em 02/12/2026, 2ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/7.3.json)
+      // (áudio regravado na ElevenLabs em 02/12/2026, 3ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/7.3.json)
       { tempo: 1.2,   acao: () => Cena71.tirarPergunta() },       // "Isso, Cl₂.": a pergunta e as alternativas somem em fade
-      { tempo: 2.84,  acao: () => Cena71.estourar(4) },           // "Deixa eu limpar as outras moléculas e...": estouram depressa, em sequência (até 4s); fica uma
-      { tempo: 4,     acao: () => Cena71.centralizar(1.7) },      // a que sobrou vai girando para o meio da tela e já está na frente no "tá aí!" (5,8s)
-      { tempo: 15.2,  acao: () => { Cena74.pulsarAtomo("A"); Cena74.pulsarAtomo("B"); } },   // "a molécula aqui": a molécula pulsa
-      { tempo: 16.44, acao: () => Cena71.destacarAtomos(true) },  // "só mostra os átomos": os dois átomos crescem
-      { tempo: 16.91, acao: () => { Cena71.destacarAtomos(false); Cena71.brilharLigacao(1); } },   // "e a ligação": os átomos voltam e a ligação brilha por 1s
-      { tempo: 26.72, acao: () => Cena74.paresNaMolecula(true, 1) },    // "revelando todos os elétrons": 3 pares em cada átomo, em fade in (1s)
-      { tempo: 33.56, acao: () => Cena74.paresNaMolecula(false, 1) },   // fim do parágrafo: os pares saem em fade out
-      { tempo: 34.56, acao: () => Cena71.escurecerTela() },              // "Pela regra...": a tela escurece
-      { tempo: 35.4,  acao: () => Cena71.digitarRegra(4.9) }           // "pra ficar estável, cada átomo tem que ter 8 elétrons...": digitado no meio da tela escura (até 40,3s)
+      { tempo: 3.08,  acao: () => Cena71.estourar(4.2) },         // "Deixa eu limpar as outras moléculas e...": estouram depressa (até 4,2s); fica uma
+      { tempo: 4.2,   acao: () => Cena71.centralizar(1.7) },      // a que sobrou vai girando para o meio e já está na frente no "Pronto!" (6s)
+      { tempo: 8.5,   acao: () => Cena71.giroCompleto(1) },        // a molécula dá uma volta em todos os eixos, em 1s
+      { tempo: 15,    acao: () => Cena71.brilhoNuvem(true) },      // "a molécula aqui": o brilho de trás (a nuvem) aumenta
+      { tempo: 16,    acao: () => { Cena71.brilhoNuvem(false); Cena74.pulsarAtomo("A", .5); Cena74.pulsarAtomo("B", .5); } },   // "os átomos": os átomos pulsam e o brilho volta ao normal
+      { tempo: 16.75, acao: () => Cena71.esticarLigacao(true) },  // "e a ligação": os átomos se afastam e a ligação estica, com brilho
+      { tempo: 18.56, acao: () => Cena71.esticarLigacao(false) }, // "esconde": tudo volta ao normal
+      { tempo: 23.8,  acao: () => Cena121.silencio(1) },               // depois de "...esse tipo de representação.": o som para 1s e continua
+      { tempo: 26.48, acao: () => Cena74.paresNaMolecula(true, 1) },    // "revelando todos os elétrons": 3 pares em cada átomo, em fade in (1s)
+      { tempo: 33.24, acao: () => Cena74.paresNaMolecula(false, 1) },   // fim do parágrafo: os pares saem em fade out
+      { tempo: 34.12, acao: () => Cena71.escurecerTela() },              // "Pela regra...": a tela escurece
+      { tempo: 34.92, acao: () => Cena71.digitarRegra(5) }             // "pra ficar estável, cada átomo tem que ter 8 elétrons...": digitado no meio da tela escura (até 39,9s)
     ],
-    aoFim: () => Cena71.esperarToque("dialogo7_3A") },   // tela escura: o toque na tela leva ao 7.3A
-  // depois do toque na tela escura do 7.3 (o áudio ainda vai ser gravado)
-  { id: "dialogo7_3A", titulo: "O octeto do Cl₂", src: "audio/audio_moleculas_7.3A.mp3", oculta: true,
-    inicio: () => { Cena71.montarFinal(); Cena71.estourar(0); Cena71.centralizar(0); },   // (pela navegação: a molécula de Cl₂ no meio)
-    eventos: [
-      // (áudio gravado na ElevenLabs em 02/12/2026; os tempos vêm das marcas do texto — ferramentas/tempos/7.3A.json)
-      { tempo: 5.12, acao: () => Cena82.maoQuebra() },   // "É só puxar aqui": a mãozinha aparece, aperta o átomo da direita e puxa
-      { tempo: 6.2,  acao: () => Cena71.separar() }      // a quebra, 1,1s depois de a mão chegar: os átomos se separam (até 6,9s, antes do "Assim!" aos 7,4s) e aparece "Átomos Instáveis"
-    ],
-    aoFim: () => Cena71.esperarToque("dialogo7_4", false) },   // "Clica aí na tela": o toque na tela leva ao 7.4
+    aoFim: () => Cena71.esperarToque("dialogo7_4") },   // tela escura: o toque na tela leva ao 7.4
+  // depois do toque na tela escura do 7.3 (o antigo 7.3A + 7.4, num áudio só): a separação e os 7 elétrons de cada Cl
   { id: "dialogo7_4", titulo: "Cloro: família 7A", src: "audio/audio_moleculas_7.4.mp3",
-    inicio: () => Cena71.montarSeparados(),                // pela navegação rápida: os dois átomos de Cl separados no centro
+    inicio: () => { Cena71.montarFinal(); Cena71.estourar(0); Cena71.centralizar(0); },   // pela navegação rápida: a molécula de Cl₂ no meio
     eventos: [
-      // (áudio regravado na ElevenLabs em 02/12/2026, 3ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/7.4.json)
-      { tempo: 0,     acao: () => { Cena71.tirarOcteto(); Cena75.tirarStatus(); } },                     // a frase do octeto e o "Átomos Instáveis" saem em fade
-      { tempo: 3.36,  acao: () => Cena71.realcarTitulo(".c71-nome") },                                 // "cloro": "Cloro" cresce
-      { tempo: 4.08,  acao: () => { Cena71.realcarTitulo(".c71-nome", false); Cena71.realcarTitulo(".fam"); } }, // "família 7A": "Cloro" volta; "Família 7A" cresce
-      // "7 pro cloro da esquerda": os 7 elétrons saem do Cl da esquerda e sobem para a fileira abaixo do título (até 12s)
-      { tempo: 10.88, acao: () => Cena74.mostrar(12, "A", { doAtomo: true }) },
-      // "7 pro cloro da direita": os 7 saem do Cl da direita e descem para a fileira de baixo (até 14,4s)
-      { tempo: 11.28, acao: () => Cena74.escurecerAtomo("B") },                                          // o Cl da direita escurece
-      { tempo: 13.28, acao: () => Cena74.mostrar(14.4, "B", { doAtomo: true, embaixo: true }) },
-      { tempo: 14.44, acao: () => { Cena74.escurecerAtomo("B", false); Cena74.escurecerAtomo("A"); } },   // o da direita clareia; o da esquerda escurece
-      { tempo: 15.74, acao: () => Cena74.escurecerAtomo("A", false) }                                     // "Isso quer dizer...": os dois voltam ao normal
+      // (áudio regravado na ElevenLabs em 02/12/2026, 4ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/7.4.json)
+      { tempo: 5.12,  acao: () => Cena82.maoQuebra() },   // "É só puxar aqui": a mãozinha aparece, aperta o átomo da direita e puxa
+      { tempo: 6.2,   acao: () => Cena71.separar() },     // a quebra: os átomos se separam (até 6,9s, antes do "Assim!" aos 7,24s) e aparece "Átomos Instáveis"
+      { tempo: 14.47, acao: () => { Cena75.tirarStatus(); Cena71.realcarTitulo(".c71-nome"); } },   // "O cloro": o "Átomos Instáveis" sai em fade; "Cloro" cresce
+      { tempo: 15.28, acao: () => { Cena71.realcarTitulo(".c71-nome", false); Cena71.realcarTitulo(".fam"); } }, // "família 7A": "Cloro" volta; "Família 7A" cresce
+      // "7 pro cloro da esquerda": os 7 elétrons saem do Cl da esquerda e sobem para a fileira abaixo do título (até 22,9s)
+      { tempo: 21.5,  acao: () => Cena74.escurecerAtomo("B") },                                          // o Cl da direita escurece
+      { tempo: 21.72, acao: () => Cena74.mostrar(22.9, "A", { doAtomo: true }) },
+      // "7 pro cloro da direita": os 7 saem do Cl da direita e descem para a fileira de baixo (até 25s)
+      { tempo: 23.8,  acao: () => Cena74.mostrar(25, "B", { doAtomo: true, embaixo: true }) },
+      { tempo: 23.2,  acao: () => { Cena74.escurecerAtomo("B", false); Cena74.escurecerAtomo("A"); } },   // o da direita clareia; o da esquerda escurece
+      { tempo: 25.5,  acao: () => Cena121.silencio(1) },                                                  // o som para 1s e continua
+      { tempo: 25.98, acao: () => Cena74.escurecerAtomo("A", false) },                                    // "Isso quer dizer...": os dois voltam ao normal
+      { tempo: 28,    acao: () => ["A", "B"].forEach(c => Cena74.crescer([0, 1, 2, 3, 4, 5, 6], true, 1, c)) }   // "14 elétrons": os 14 brilham (sem crescer)
     ],
-    aoFim: () => { ui.semPlay(true); ui.modoEntendi(true, "OK"); } },   // "14 elétrons de valência": no lugar do play, o "OK" leva ao 7.4A
+    // os 14 apagam; no lugar do play, o "OK" leva ao 7.4A
+    aoFim: () => { ["A", "B"].forEach(c => Cena74.crescer([0, 1, 2, 3, 4, 5, 6], false, 1, c)); ui.semPlay(true); ui.modoEntendi(true, "OK"); } },   // "14 elétrons de valência": no lugar do play, o "OK" leva ao 7.4A
   // a Regra de Hund no Cl da esquerda
   { id: "dialogo7_4A", titulo: "Organizando os elétrons do Cl", src: "audio/audio_moleculas_7.4A.mp3", semNav: true,
     eventos: [
@@ -5517,6 +5516,9 @@ const Quantico = {
           m.position.lerpVectors(s.de, s.para, k);
           m.quaternion.slerpQuaternions(s.qDe, s.qPara, k);
           if (s.giros) m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * 2 * s.giros * k));
+          // uma volta inteira em todos os eixos (7.3): giroTudo vai de 0 a 1 (em 1 ela está de novo como estava)
+          const gt = (s.giroTudo || 0) % 1;
+          if (gt) m.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI * 2 * gt, Math.PI * 2 * gt, Math.PI * 2 * gt)));
         } else {
           // deriva lenta (agitação térmica) e giro próprio
           m.position.set(u.base.x + Math.sin(t * .31 + u.fase) * .5, u.base.y + Math.sin(t * .27 + u.fase * 1.7) * .4, u.base.z + Math.sin(t * .23 + u.fase * .6) * .5);
@@ -6801,6 +6803,24 @@ const Cena71 = {
     const s = m.userData.est;
     q.animar(s, "brilhoLig", 1, .25); q.animar(s, "brilhoLig", 0, .3, Math.max(seg - .3, .25));
   },
+  // 7.3, 8,5s: a molécula dá uma volta em todos os eixos
+  giroCompleto(dur = 1) {
+    const q = this.quantum, m = this.m; if (!q || !m) return;
+    const s = m.userData.est; s.giroTudo = 0;
+    q.animar(s, "giroTudo", 1, dur, 0, p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+  },
+  // 7.3: o brilho de trás da molécula (a nuvem eletrônica) aumenta (ligar = false: volta ao normal)
+  brilhoNuvem(ligar = true) {
+    const q = this.quantum, m = this.m; if (!q || !m) return;
+    q.animar(m.userData.est, "nuvem", ligar ? 1.8 : 1, .4);
+  },
+  // 7.3, "e a ligação": os átomos se afastam um pouco e a ligação estica, brilhando (ligar = false: volta ao normal)
+  esticarLigacao(ligar = true) {
+    const q = this.quantum, m = this.m; if (!q || !m) return;
+    const s = m.userData.est;
+    q.animar(s, "separa", ligar ? .55 : 0, .45);
+    q.animar(s, "brilhoLig", ligar ? 1 : 0, ligar ? .3 : .45);
+  },
   // 7.3, "Pela regra...": a tela escurece (fade in)
   escurecerTela() {
     if (this.$(".c73-escuro")) return;
@@ -6811,7 +6831,7 @@ const Cena71 = {
   digitarRegra(dur = 5) {
     if (this.$(".c73-regra")) return;
     Palco.adicionar('<p class="c73-regra"></p>');
-    Palco.digitar(this.$(".c73-regra"), " pra ficar estável, cada átomo tem que ter 8 elétrons na camada de valência", dur);
+    Palco.digitar(this.$(".c73-regra"), "“pra ficar estável, cada átomo tem que ter 8 elétrons na camada de valência”", dur);
   },
   // fim do 7.3: a tela fica escura, com um convite discreto; o toque na tela (em qualquer lugar) tira o escuro e leva ao áudio "para"
   esperarToque(para, escurecer = true) {
