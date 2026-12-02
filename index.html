@@ -1369,7 +1369,7 @@
   .item-sumario.quiz.atual .num { background: var(--ambar); border-color: var(--ambar); color: var(--preto); }
 
   @media (max-height: 560px) {
-    .btn-play { width: 40px; height: 40px; }
+    .btn-play, .btn-entendi.redondo { width: 40px; height: 40px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .gaveta, .veu { transition: none; }
@@ -1404,6 +1404,13 @@
   .btn-entendi { background: #6EE7A0; animation: quizEntra .5s cubic-bezier(.3,1.5,.5,1) both, entendiChama 1.8s ease-in-out .6s infinite; }
   .faixa-player.modo-entendi .btn-play { display: none; }
   .faixa-player.modo-entendi .btn-entendi { display: block; }
+  /* "OK": redondo, do tamanho do play, verde e piscando (como o "Ok" do app de Distribuição Eletrônica) */
+  .faixa-player.modo-entendi .btn-entendi.redondo { display: grid; }
+  .btn-entendi.redondo { width: 46px; height: 46px; padding: 0; border-radius: 50%; place-items: center; font-size: .95rem; letter-spacing: 0;
+    background: conic-gradient(from 0deg, #8cff6a, #2fbf71, #8cff6a); color: #04140a;
+    animation: quizEntra .5s cubic-bezier(.3,1.5,.5,1) both, piscaOk 1.1s ease-in-out .5s infinite; }
+  @keyframes piscaOk { 0%, 100% { box-shadow: 0 0 0 0 rgba(140,255,106,.7); filter: brightness(1); }
+                       50% { box-shadow: 0 0 0 14px rgba(140,255,106,0), 0 0 26px rgba(140,255,106,.8); filter: brightness(1.25); } }
   @keyframes entendiChama { 50% { box-shadow: 0 0 0 10px rgba(110,231,160,0); } 0%, 100% { box-shadow: 0 0 0 0 rgba(110,231,160,.55); } }
   .btn-quiz:active { transform: scale(.95); }
   @keyframes quizEntra { from { opacity: 0; transform: scale(.4); } }
@@ -1788,7 +1795,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v471 · 02/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v472 · 02/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3325,13 +3332,14 @@ const NARRACOES = [
       { tempo: 0,     acao: () => Cena75.travar() },          // daqui em diante a molécula não se desfaz mais com o dedo
       { tempo: 2,     acao: () => Cena77.realcar(["cima", "fora", "baixo"], "isolado") },          // os elétrons não ligantes acendem, por 1s
       { tempo: 3,     acao: () => Cena77.realcar(["cima", "fora", "baixo"], "isolado", false) },
-      // cada par acende, um depois do outro (nos dois Cl); o último fica aceso 0,5s
+      // cada par acende, um depois do outro (nos dois Cl), sem pressa: em cima, dos lados de fora e embaixo — termina aos 7,5s
       { tempo: 3.7,   acao: () => Cena77.realcar(["cima"], "isolado") },
-      { tempo: 4,     acao: () => { Cena77.realcar(["cima"], "isolado", false); Cena77.realcar(["fora"], "isolado"); } },
-      { tempo: 4.3,   acao: () => { Cena77.realcar(["fora"], "isolado", false); Cena77.realcar(["baixo"], "isolado"); } },
-      { tempo: 4.8,   acao: () => Cena77.realcar(["baixo"], "isolado", false) },
-      { tempo: 4.88,  acao: () => Cena77.realcar(["cima", "fora", "baixo"], "isolado") },          // "três pares": os pares isolados crescem
-      { tempo: 9.52,  acao: () => Cena77.texto("isolado", [{ texto: "Pares de elétrons não ligantes " }, { classe: "c77-linha", texto: "(ou isolados)" }], 3.6) },   // "pares de elétrons não ligantes (ou pares isolados)" — termina em 13,2s
+      { tempo: 5,     acao: () => { Cena77.realcar(["cima"], "isolado", false); Cena77.realcar(["fora"], "isolado"); } },
+      { tempo: 6.3,   acao: () => { Cena77.realcar(["fora"], "isolado", false); Cena77.realcar(["baixo"], "isolado"); } },
+      { tempo: 7.5,   acao: () => Cena77.realcar(["baixo"], "isolado", false) },
+      // "pares de elétrons não ligantes (ou pares isolados)": o texto, em roxo, é digitado (até 13,2s) e os pares ficam roxos, sem brilho
+      { tempo: 9.52,  acao: () => { Cena77.realcar(["cima", "fora", "baixo"], "isolado", false, 1, { manterCor: true });
+                                    Cena77.texto("isolado", [{ texto: "Pares de elétrons não ligantes " }, { classe: "c77-linha", texto: "(ou isolados)" }], 3.6); } },
       // "Já o par...": os isolados voltam ao tamanho normal, mas ficam lilás (a cor do texto) até o texto sumir; o par compartilhado cresce
       { tempo: 14.6,  acao: () => { Cena77.realcar(["cima", "fora", "baixo"], "isolado", false, 1, { manterCor: true }); Cena77.realcar(["frente"], "ligante"); } },
       { tempo: 18.48, acao: () => Cena77.texto("ligante", "Par de elétrons ligante", 1.9) },     // termina em 20,4s
@@ -15314,7 +15322,8 @@ const ui = {
   // fim do áudio 8.6: o play dá lugar ao botão verde "Entendi", que leva à narração seguinte (volta ao trocar de narração)
   modoEntendi(ligar, texto = "Entendi") {
     this.faixa.classList.toggle("modo-entendi", ligar);
-    if (ligar) document.getElementById("btnEntendi").textContent = texto;
+    const b = document.getElementById("btnEntendi");
+    if (ligar) { b.textContent = texto; b.classList.toggle("redondo", texto === "OK"); }   // o "OK" é redondo, como o play
   },
   // fim do áudio 7.2: sem play (o próximo áudio vem da resposta certa); volta ao trocar de narração
   semPlay(ligar) { this.faixa.classList.toggle("sem-play", ligar); }
