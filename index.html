@@ -1813,7 +1813,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v481 · 03/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v482 · 03/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3320,7 +3320,8 @@ const NARRACOES = [
       { tempo: 8.72,  acao: () => Cena76.brilho(Cena76.todos(), true) },  // "oito elétrons": todos os elétrons da molécula brilham
       { tempo: 13.2,  acao: () => { Cena76.brilho(Cena76.todos(), false); Cena76.elipse(true); } },   // "esse par": os brilhos somem; o par compartilhado se destaca
       { tempo: 14.2,  acao: () => Cena76.elipse(false) },                // ... por 1s
-      { tempo: 19,    acao: () => { Cena76.afastar(true); Cena76.brilho(Cena76.todos(), true); } },   // "Repare: cada cloro...": os Cl se separam um pouco e os 7 de cada um brilham
+      { tempo: 19,    acao: () => Cena76.afastar(true) },                // "Repare: cada cloro...": os Cl se separam um pouco
+      { tempo: 20.5,  acao: () => Cena76.brilho(Cena76.todos(), true) }, // "os seus 7 elétrons": os 7 de cada um brilham
       { tempo: 23,    acao: () => { Cena76.brilho(Cena76.todos(), false); Cena76.afastar(false); } },  // "o par do meio": juntam-se de novo, compartilhando o par
       { tempo: 23.6,  acao: () => Cena76.elipse(true) },                 // ... e o par compartilhado se destaca
       { tempo: 26.6,  acao: () => Cena76.elipse(false) },                // "8 elétrons ao seu redor": volta ao normal
@@ -3442,7 +3443,8 @@ const NARRACOES = [
       { tempo: 8.7,  acao: () => Cena71.octeto("Cada oxigênio tem 6 elétrons de valência", 3) },  // digitada acima dos átomos (até 11,7s)
       { tempo: 14,   acao: () => Cena71.pergunta("oxigenio", {     // a pergunta é digitada; depois, as opções
           texto: "Quantos elétrons faltam pro octeto?", digitar: 1.3,
-          opcoes: [["1", 0], ["2", 1], ["3", 0]], de: "dialogo8_3", para: "dialogo8_4", classe: "c84q" }) }
+          opcoes: [["1", 0], ["2", 1], ["3", 0]], de: "dialogo8_3", para: "dialogo8_4", classe: "c84q",
+          dica: "audio/audio_moleculas_8.3-erro.mp3" }) }   // errou: "Calma, pensa um pouco. Cada oxigênio tem 6 elétrons de valência. Quantos faltam pra oito?"
     ],
     aoFim: () => ui.semPlay(true) },                               // o play some: quem leva ao áudio 8.4 é a resposta certa
   // depois do acerto: eu organizo o O da esquerda; o aluno, o da direita
@@ -8518,6 +8520,34 @@ const Cena84 = {
     Palco.adicionar(`<div class="c84-toques" aria-label="Toque nos lados dos átomos para colocar os elétrons"></div>`);
     this.$(".c84-toques").addEventListener("pointerdown", e => this.toque(e));
     this.cfg.sets.forEach(s => Cena74.pulsarAtomo(s));   // convite: os átomos dão uma pulsada
+    this.vigiar();
+  },
+  // o aluno parou de tocar (5s sem nenhum toque, com átomo ainda por montar): a mãozinha mostra o próximo toque certo —
+  // o próximo lado vazio (um em cada lado) ou o próximo par — e sai. Repete a cada 5s parado; qualquer toque recomeça a conta
+  OCIOSO: 5,
+  vigiar() {
+    const z = this.$(".c84-toques"); if (!z) return;
+    let parado = 0, mao = false;
+    z.addEventListener("pointerdown", () => { if (mao) { mao = false; Cena83.tirarMao(); } parado = 0; });
+    const espera = s => Palco.animar(z, [{}, {}], { duracao: s, fill: "none" }).finished;
+    const tick = () => espera(1).then(() => {
+      if (!z.isConnected || !this.est) return;
+      if (this.demo || !Player.terminou) { parado = 0; return tick(); }   // (o lembrete do começo já está mostrando; ou a narração ainda fala)
+      if (++parado >= this.OCIOSO) {
+        const set = this.cfg.sets.find(c => this.est[c] && !this.est[c].pronto);
+        if (!set) return;
+        const st = this.est[set], L = st.lados, par = st.n >= 4;
+        const lado = this.cfg.soLados ? this.cfg.soLados[0]
+          : !par ? ["cima", "fora", "baixo", "frente"].find(l => L[l] === 0) : this.cfg.pares.find(l => L[l] === 1);
+        if (lado) {
+          Cena83.tocar(lado, null, true, set, par); mao = true;
+          espera(1.3).then(() => { if (mao) { mao = false; Cena83.tirarMao(); } }, () => {});
+        }
+        parado = 0;
+      }
+      tick();
+    }, () => {});
+    tick();
   },
   // áudio 8.4 (36s ou no fim): o O da direita; pronto, a 8.5 entra sozinha (mesmo com o áudio ainda tocando).
   // Com o áudio ainda tocando o play/pause fica; ele some no fim do áudio
