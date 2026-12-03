@@ -1808,7 +1808,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v476 · 03/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v477 · 03/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3161,14 +3161,15 @@ const NARRACOES = [
   { id: "dialogo7_A", titulo: "Exceção à regra", src: "audio/audio_moleculas_7.A.mp3", semNav: true, extra: true,
     inicio: () => { Cena7.montarFinal(); Lab.seguir(Cena7.ROTEIRO_LAB); },   // (o cavalete de Lewis continua no lugar da foto)
     eventos: [
-      // (áudio regravado na ElevenLabs em 03/12/2026; os tempos vêm das marcas do texto — ferramentas/tempos/7.A.json)
+      // (áudio regravado na ElevenLabs em 03/12/2026, 3ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/7.A.json)
       { tempo: 2.96,  acao: () => Cena7.sumirRegra() },    // "sobre essa regra": celular em pé — a regra (digitada sobre o cavalete) some
-      { tempo: 5.68,  acao: () => Cena7A.abrir() },        // "exceção importante": a janela "Exceção à regra" (fade in) cobre a foto e a regra
-      { tempo: 8.36,  acao: () => Cena7A.simbolo() },      // "o hidrogênio": o símbolo H, grande
-      { tempo: 10.5,  acao: () => Cena7A.atomo("H") },     // "Ele só tem uma camada": o átomo de Rutherford do H (núcleo e a camada), em fade in
-      { tempo: 12.6,  acao: () => Cena7A.eletron(1) },     // depois de "a camada K": o elétron, na camada e na frente do símbolo
-      { tempo: 24.56, acao: () => Cena7A.eletron(2) },     // "se estabiliza com 2 elétrons": o segundo, no lado oposto da camada
-      { tempo: 30.4,  acao: () => Cena7A.helio() }         // "hélio": o átomo de hélio à direita, com "Átomo estável" em cima
+      { tempo: 6.16,  acao: () => Cena7A.abrir() },        // "exceção importante": a janela "Exceção à regra" (fade in) cobre a foto e a regra
+      { tempo: 8.96,  acao: () => Cena7A.simbolo() },      // "o átomo de hidrogênio": o símbolo H, grande
+      { tempo: 11.26, acao: () => Cena7A.atomo("H") },     // "Por ter apenas a camada k": o átomo de Rutherford do H (núcleo e a camada), em fade in
+      { tempo: 13.16, acao: () => Cena7A.eletron(1) },     // "somente um elétron": o elétron, na camada e na frente do símbolo
+      { tempo: 19.76, acao: () => Cena7A.eletron(2) },     // "apenas 2": o segundo, no lado oposto da camada
+      { tempo: 23.52, acao: () => Cena7A.helio() },        // "hélio": o átomo de hélio à direita, com "Átomo estável" em cima
+      { tempo: 34.48, acao: () => Cena7A.dueto() }         // "dueto": o H cresce e os dois elétrons dele brilham por 1s
     ],
     aoFim: () => { ui.semPlay(true); ui.modoEntendi(true); } },   // no lugar do play, o "Entendi" leva ao 7.1
   // o exemplo do gás cloro (Cl₂)
@@ -6362,12 +6363,12 @@ const Cena7 = {
   },
 
   // celular em pé: o cavalete fica claro e nítido (em destaque) só quando não há texto por cima dele — no 7, da virada até
-  // a regra começar a ser digitada (12,5s); no 7.A, entre a regra sumir (2,96s) e a janela da exceção entrar (5,68s); no 7.1,
+  // a regra começar a ser digitada (12,5s); no 7.A, entre a regra sumir (2,96s) e a janela da exceção entrar (6,16s); no 7.1,
   // entre a janela sair (2s) e "A estabilidade" entrar (3,5s). No resto, escuro e embaçado como a sala
   cavaleteClaro() {
     const n = NARRACOES[Player.indice], t = Lab.tRot || 0; if (!n) return false;
     if (n.id === "dialogo7") return t < 12.32;
-    if (n.id === "dialogo7_A") return t >= 2.96 && t < 5.68;
+    if (n.id === "dialogo7_A") return t >= 2.96 && t < 6.16;
     if (n.id === "dialogo7_1") return t >= 2 && t < 3.5;
     return false;
   },
@@ -14678,6 +14679,20 @@ const Cena7A = {
     const p = this.pop(); if (p.querySelector(".c7a-simbolo")) return;
     p.insertAdjacentHTML("beforeend", `<p class="c7a-simbolo">H<span class="c7a-lewis"></span></p>`);
     Palco.animar(p.lastElementChild, [{ opacity: 0, scale: ".5" }, { opacity: 1, scale: "1.12", offset: .65 }, { opacity: 1, scale: "1" }], { duracao: .5, easing: "ease-out" });
+  },
+  // 7.A, "dueto": o símbolo H cresce e os dois elétrons dele (os de Lewis e os da camada) brilham forte por 1s, e voltam
+  dueto(dur = 1) {
+    const sim = this.$(".c7a-simbolo"); if (!sim) return;
+    Cena74.somBrilho();
+    const ida = .3, volta = .35, total = ida + dur + volta, a = ida / total, b = (ida + dur) / total;
+    Palco.animar(sim, [{ scale: "1" }, { scale: "1.3", offset: a }, { scale: "1.3", offset: b }, { scale: "1" }], { duracao: total, easing: "ease-in-out", fill: "none" });
+    const brilho = "0 0 14px 5px rgba(255,194,75,.95), 0 0 30px 10px rgba(255,194,75,.5)";
+    Palco.el.querySelectorAll(".c7a-lewis i").forEach(el => Palco.animar(el, [
+      { boxShadow: "0 0 10px 2px rgba(163,219,247,.75)", scale: "1" }, { boxShadow: brilho, scale: "1.5", offset: a },
+      { boxShadow: brilho, scale: "1.5", offset: b }, { boxShadow: "0 0 10px 2px rgba(163,219,247,.75)", scale: "1" }], { duracao: total, easing: "ease-in-out", fill: "none" }));
+    Palco.el.querySelectorAll('.c7a-atomo[data-el="H"] .el circle').forEach(el => Palco.animar(el, [
+      { filter: "drop-shadow(0 0 4px rgba(163,219,247,.95))", scale: "1" }, { filter: "drop-shadow(0 0 8px rgba(255,194,75,1))", scale: "1.6", offset: a },
+      { filter: "drop-shadow(0 0 8px rgba(255,194,75,1))", scale: "1.6", offset: b }, { filter: "drop-shadow(0 0 4px rgba(163,219,247,.95))", scale: "1" }], { duracao: total, easing: "ease-in-out", fill: "none" }));
   },
   // o desenho de um átomo de Rutherford: núcleo, a camada e (vazios) os lugares dos elétrons em cima e embaixo
   svgAtomo(sim, nucleo) {
