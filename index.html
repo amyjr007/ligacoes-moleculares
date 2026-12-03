@@ -1813,7 +1813,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v478 · 03/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v479 · 03/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3670,7 +3670,7 @@ const NARRACOES = [
   { id: "dialogo9_7", titulo: "Ligação covalente tripla", src: "audio/audio_moleculas_9.7.mp3",
     inicio: () => Cena75.montarPronta("nitrogenio").then(() => { Cena75.travar(); Cena75.tirarStatus(); }),   // pela navegação: o N₂ formado
     eventos: [
-      // (áudio regravado na ElevenLabs em 03/12/2026; os tempos vêm das marcas do texto — ferramentas/tempos/9.7.json)
+      // (áudio regravado na ElevenLabs em 03/12/2026, 3ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/9.7.json)
       { tempo: 0,     acao: () => Cena96.normal() },               // os destaques e os textos da 9.6 saem
       // "3 pares de elétrons compartilhados": os pares ligantes acendem em âmbar, um de cada vez (de baixo para cima)
       { tempo: 1.84,  acao: () => Cena96.ambar(null, "p2") },      // o de baixo
@@ -3679,9 +3679,11 @@ const NARRACOES = [
       { tempo: 4.09,  acao: () => Cena96.ambar("p0", null) },
       { tempo: 6.64,  acao: () => Cena96.ambar(null, "lig") },     // "3 ligações simultâneas": os três juntos
       { tempo: 8.2,   acao: () => Cena96.ambar("lig", null) },
-      { tempo: 11.08, acao: () => Cena77.texto("tripla", "Ligação covalente tripla", 1.5) },   // "ligação covalente tripla": digitado
-      { tempo: 13.28, acao: () => Cena78.tirarTexto("tripla") },   // "Se quiser usar a fórmula de traços": o texto sai
-      { tempo: 17.63, acao: () => Cena86.tracos() }                // "oh!": os três pares viram três traços
+      { tempo: 10.96, acao: () => Cena77.texto("tripla", [{ texto: "Ligação " }, { classe: "c77-silaba", texto: "Covalente" }, { texto: " Tripla" }], 1.5) },   // "ligação covalente tripla": digitado
+      { tempo: 13.5,  acao: () => Cena77.semCovalente(.5, "tripla") },   // "Ou, ligação tripla, apenas": "Covalente" some — fica "Ligação Tripla"
+      { tempo: 15.22, acao: () => Cena121.silencio(1) },           // depois de "apenas.": o som para 1s e continua
+      { tempo: 15.28, acao: () => Cena78.tirarTexto("tripla") },   // "Se quiser usar a fórmula de traços": o texto sai
+      { tempo: 19.76, acao: () => Cena86.tracos() }                // "oh!": os três pares viram três traços
     ],
     // e "Fórmula estrutural de traços" é digitado embaixo; o play volta (leva ao 9.8)
     aoFim: () => Cena77.texto("estrutural", "Fórmula estrutural de traços", 1.5) },
