@@ -1813,7 +1813,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v483 · 03/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v484 · 03/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3315,7 +3315,9 @@ const NARRACOES = [
   { id: "dialogo7_6", titulo: "A ligação do Cl₂", src: "audio/audio_moleculas_7.6.mp3", oculta: true,
     eventos: [
       // (áudio regravado na ElevenLabs em 03/12/2026, 3ª versão — "cada cloro continua tendo os seus 7"; os tempos vêm das marcas do texto — ferramentas/tempos/7.6.json)
-      { tempo: 0,     acao: () => Cena75.travar() },                     // durante a contagem a molécula não se desfaz com o dedo
+      { tempo: 0,     acao: () => { Cena75.travar();                     // durante a contagem a molécula não se desfaz com o dedo
+                                    Confete.soltar({ de: "cantos" }); Confete.soltar({ de: "topo" });   // junto com o áudio: "yes", aplausos e confetes
+                                    ["audio/vfx/yes.mp3", "audio/vfx/applause.mp3"].forEach(src => { try { new Audio(src).play().catch(() => {}); } catch (_) {} }); } },
       { tempo: 3,     acao: () => { Cena75.tirarStatus(); Cena71.orbitar(1); } },   // a câmera dá a volta na molécula até o outro lado (até 4s); "Molécula estável" sai
       { tempo: 8.72,  acao: () => Cena76.brilho(Cena76.todos(), true) },  // "oito elétrons": todos os elétrons da molécula brilham
       { tempo: 13.2,  acao: () => { Cena76.brilho(Cena76.todos(), false); Cena76.elipse(true); } },   // "esse par": os brilhos somem; o par compartilhado se destaca
@@ -3493,7 +3495,9 @@ const NARRACOES = [
     inicio: () => Cena75.montarPronta("oxigenio").then(() => Cena75.travar()),   // pela navegação rápida: o O₂ já formado
     eventos: [
       // (áudio regravado na ElevenLabs em 03/12/2026 — agora com a ligação dupla e o resumo; os tempos vêm das marcas do texto — ferramentas/tempos/8.6.json)
-      { tempo: 0,     acao: () => Cena75.travar() },                                    // a molécula não se desfaz mais com o dedo
+      { tempo: 0,     acao: () => { Cena75.travar();                                    // a molécula não se desfaz mais com o dedo
+                                    Confete.soltar({ de: "cantos" }); Confete.soltar({ de: "topo" });   // junto com o áudio: "yes", aplausos e confetes
+                                    ["audio/vfx/yes.mp3", "audio/vfx/applause.mp3"].forEach(src => { try { new Audio(src).play().catch(() => {}); } catch (_) {} }); } },
       { tempo: 3.74,  acao: () => Cena75.tirarStatus() },                               // "Agora vamos analisar": "Molécula estável" sai em fade
       { tempo: 10.28, acao: () => Cena76.focar("A") },                                  // "O oxigênio da esquerda": o da direita escurece (os pares compartilhados ficam)
       // "O oxigênio da esquerda tá com dois, quatro, seis, oito": em cima, à esquerda e os compartilhados (os dele e os do outro O)
@@ -7655,8 +7659,8 @@ const Cena75 = {
     Palco.el.querySelectorAll(doMeio).forEach(el => Palco.animar(el, [
       { scale: 1, boxShadow: Cena74.normal(el) }, { scale: 1.6, boxShadow: Cena74.BRILHO_FORTE, offset: .4 }, { scale: 1, boxShadow: Cena74.normal(el) }
     ], { duracao: .9, atraso: .25, fill: "none" }));
-    // brilho verde de conquista (no N₂ não: a festa — "yes", aplausos e confetes — vem com a 9.6)
-    const semFesta = this.tipo === "nitrogenio";
+    // brilho verde de conquista (no Cl₂, no O₂ e no N₂ não: a festa — "yes", aplausos e confetes — vem com a 7.6 / 8.6 / 9.6)
+    const semFesta = ["cloro", "oxigenio", "nitrogenio"].includes(this.tipo);
     if (!semFesta) {
       Palco.adicionar(`<div class="c4-verde"></div>`);
       const v = Palco.el.lastElementChild;
@@ -7677,7 +7681,7 @@ const Cena75 = {
           Cena78.traco();
           return espera(1.3).then(() => { if (q.isConnected) { Player.terminou = false; Player.irPara(prox, true); } });
         }).catch(() => {});
-      } else if (prox >= 0 && this.tipo !== "cloro") {   // (O₂ e N₂)
+      } else if (prox >= 0) {   // (Cl₂, O₂ e N₂)
         // no O₂ a narração (8.6) espera a molécula chegar ao meio da tela (a ida leva 1,25s).
         // Encaixou com a narração anterior (8.5 / 9.5) ainda falando: ela se cala já
         Player.calar();
@@ -7685,15 +7689,6 @@ const Cena75 = {
         Palco.animar(q, [{ opacity: 1 }, { opacity: 1 }], { duracao: 1.35, fill: "none" }).finished.then(() => {
           if (q.isConnected && this.ligado) { Player.terminou = false; Player.irPara(prox, true); }
         }, () => {});
-      } else if (prox >= 0) {
-        // cloro: a narração (7.5) se cala; aplausos e fanfarra cheia com os confetes — e só depois deles a 7.6
-        Player.calar();
-        const aplauso = new Audio("audio/vfx/applause.mp3"); aplauso.play().catch(() => {});
-        const fim = a => new Promise(r => { a.addEventListener("ended", r, { once: true }); a.addEventListener("error", r, { once: true }); setTimeout(r, 8000); });
-        const indice = Player.indice;
-        Promise.all([som, aplauso].map(fim)).then(() => {
-          if (Player.indice === indice && this.ligado) { Player.terminou = false; Player.irPara(prox, true); }
-        });
       }
     }
     // os átomos se prendem no lugar exato e a molécula pronta vai para o meio da tela (elétrons e ligação acompanham)
