@@ -1808,7 +1808,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v475 · 03/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v476 · 03/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -6290,14 +6290,14 @@ const Cena6 = {
 /* ---------- Cenas da narração 7: a Regra do Octeto ---------- */
 const Cena7 = {
   $(sel) { return Palco.el.querySelector(sel); },
-  // "estabilidade" em âmbar (a mesma classe "destaque" da definição de molécula)
-  // "8 elétrons" e "gases nobres" vão em trechos próprios: crescem e mudam de cor no áudio 7.1
+  // "estáveis" em âmbar (a mesma classe "destaque" da definição de molécula) — o texto é o da fala do áudio 7
+  // "oito elétrons" e "gases nobres" vão em trechos próprios: crescem e mudam de cor no áudio 7.1
   REGRA: [
-    { texto: "“Os átomos tendem a reagir quimicamente a fim de completarem " },
-    { classe: "r-realce r-oito", texto: "8 elétrons" },
-    { texto: " na camada de valência, o que garante a " },
-    { classe: "destaque r-realce r-estab", texto: "estabilidade" },
-    { texto: " dos " },
+    { texto: "“Os átomos tendem a se ligar até ficarem com " },
+    { classe: "r-realce r-oito", texto: "oito elétrons" },
+    { texto: " na camada de valência, ficando " },
+    { classe: "destaque r-realce r-estab", texto: "estáveis" },
+    { texto: " assim como os " },
     { classe: "r-realce r-gases", texto: "gases nobres" },
     { classe: "fecha", texto: "”.", junto: true }          // colada em "nobres" (não quebra linha), mas sem herdar a cor
   ],
