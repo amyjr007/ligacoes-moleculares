@@ -1118,7 +1118,7 @@
   .c10-mol-nome { font: 800 clamp(.95rem, 1.6vmin + .55rem, 1.35rem)/1 var(--display); color: #fff; }
   .c10-mol-nome sub { font-size: .65em; vertical-align: -.25em; }
   #conteudoPalco:has(.c72-quiz.imagens) .c10-questao { top: 30%; transition: top .4s ease; }
-  .c77-texto.tripla { color: #8FA8FF; text-shadow: 0 0 20px rgba(80,110,248,.55); }   /* na cor do nitrogênio */
+  .c77-texto.tripla { color: #FF8A7A; text-shadow: 0 0 20px rgba(255,122,102,.45); }   /* igual ao "Ligação Covalente Dupla" do O₂ (pedido da professora) */
   /* áudio 7.8: o par compartilhado vira um traço (Cl–Cl); como tubo, mostra os dois elétrons indo e voltando */
   .c78-espera .c79-caderno { z-index: 8; }   /* 7.8: na tela escura do "Toque na tela", o desenho do caderno fica por cima */
   .c79-caderno { position: absolute; z-index: 4; overflow: visible; pointer-events: none; }
@@ -1813,7 +1813,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v479 · 03/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v480 · 03/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3679,9 +3679,10 @@ const NARRACOES = [
       { tempo: 4.09,  acao: () => Cena96.ambar("p0", null) },
       { tempo: 6.64,  acao: () => Cena96.ambar(null, "lig") },     // "3 ligações simultâneas": os três juntos
       { tempo: 8.2,   acao: () => Cena96.ambar("lig", null) },
+      { tempo: 8.8,   acao: () => Cena121.silencio(1) },           // o som para 1s e continua
       { tempo: 10.96, acao: () => Cena77.texto("tripla", [{ texto: "Ligação " }, { classe: "c77-silaba", texto: "Covalente" }, { texto: " Tripla" }], 1.5) },   // "ligação covalente tripla": digitado
       { tempo: 13.5,  acao: () => Cena77.semCovalente(.5, "tripla") },   // "Ou, ligação tripla, apenas": "Covalente" some — fica "Ligação Tripla"
-      { tempo: 15.22, acao: () => Cena121.silencio(1) },           // depois de "apenas.": o som para 1s e continua
+      { tempo: 14.9,  acao: () => Cena121.silencio(1) },           // o som para 1s e continua
       { tempo: 15.28, acao: () => Cena78.tirarTexto("tripla") },   // "Se quiser usar a fórmula de traços": o texto sai
       { tempo: 19.76, acao: () => Cena86.tracos() }                // "oh!": os três pares viram três traços
     ],
