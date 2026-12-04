@@ -1820,7 +1820,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v495 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v496 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3980,37 +3980,40 @@ const NARRACOES = [
     aoFim: () => { Cena12N.realcarLado("esq", false); Cena12.brilho([0, 1, 2, 3, 4, 5, 6, 7], false); ui.semPlay(true); Cena11Copo.botaoPasso1(2); } },
   // passo 2 com a água (40s): o esqueleto — o O no centro e um H de cada lado, instáveis; no "Assim... E assim..."
   // a mãozinha liga o centro às pontas. No fim, no lugar do play, o botão "Próximo passo" (leva ao 11.3)
-  // (áudio regravado em 30/11/2026 — os tempos vêm das marcas da ElevenLabs: ferramentas/tempos/11.2.json)
   { id: "dialogo11_2", titulo: "O passo a passo: passo 2", src: "audio/audio_moleculas_11.2.mp3", semNav: true,
     inicio: () => { if (!Cena12.$(".c111-corpo")) { Cena11.tela(); Cena111.abrir(); } },   // (vindo do 11.1C, a tela já está pronta)
     eventos: [
+      // (áudio regravado na ElevenLabs em 04/12/2026 em três partes juntas num arquivo só: "Tá, vamo pro passo 2" na voz de sempre
+      //  — Lendário —, o "Passo 2: …" na voz 2 — Leonardo —, aos 2,51s, e o resto na de sempre, aos 10,14s; os tempos vêm das
+      //  marcas — ferramentas/tempos/11.2.json)
       // já de saída: a pergunta e os "e⁻" dos lados saem e o "Passo 1: ..." se apaga até sobrar "Passo ", com o "2:"
-      { tempo: 0,    acao: () => { Cena71.tirarPergunta(); Cena12N.tirarLados(); Cena121.apagar(.3); Cena121.numero("2:"); } },
-      { tempo: 4.5,  acao: () => Cena121.texto(" Organize o esqueleto da molécula no espaço com as ligações simples a partir do centro.", 5.6) },   // "organiza o esqueleto... centro" (até 10,1s)
-      { tempo: 13.7, acao: () => Cena11Copo.pulsarPeq(3) },                // "Olhando pra molécula base": a água pequena, ao lado da fórmula, pulsa 3 vezes
+      { tempo: 0,     acao: () => { Cena71.tirarPergunta(); Cena12N.tirarLados(); Cena121.apagar(.3); Cena121.numero("2:"); } },
+      // o passo 2, digitado igual à fala, enquanto a voz 2 fala
+      { tempo: 2.51,  acao: () => Cena121.texto(" Organize o esqueleto da molécula: Coloque o átomo central ligado por traços aos periféricos.", 7) },
+      { tempo: 10.1,  acao: () => Cena121.silencio(1.5) },                  // pausa de 1,5s entre as duas vozes
+      { tempo: 13.82, acao: () => Cena11Copo.pulsarPeq(3) },                // "Olhando pra molécula base": a água pequena, ao lado da fórmula, pulsa 3 vezes
       // "o esqueleto é esse": o O no centro e os dois H nas pontas, sem as ligações, com estouro de faíscas, instáveis
-      { tempo: 15.8, acao: () => { Cena112L.atomo("O"); Cena112L.atomo("H", "esq"); Cena112L.atomo("H", "dir"); } },
-      { tempo: 16.7, acao: () => Cena121.crescerAtomo(["meio"]) },         // "o oxigênio no meio": o O aumenta (e fica assim)
-      { tempo: 18.6, acao: () => Cena121.central(1) },                     // "átomo central": "Átomo central", digitado
-      // "ficam nas pontas": o O volta ao tamanho normal e os H aumentam ("Átomo central" sai); 1s depois, os H voltam ao normal
-      { tempo: 21,   acao: () => { Cena121.crescerAtomo(["meio"], false); Cena121.crescerAtomo(["esq", "dir"]); Cena121.tirarCentral(); } },
-      { tempo: 22,   acao: () => Cena121.crescerAtomo(["esq", "dir"], false) },
-      // "Assim...": a mãozinha risca uma ligação (a da direita, pronta em 1,2s); "E assim...": a outra (a da esquerda, pronta em 1,4s)
-      { tempo: 26,   acao: () => Cena134.ligarComMao(["dir"], .6) },
-      { tempo: 27.2, acao: () => Cena134.ligarComMao(["esq"]) },
-      // no silêncio depois do "E assim" (a voz acaba em 27,8s; o "..." é silêncio até 28,5s): o som para 1,5s e a mãozinha termina a ligação
-      { tempo: 27.8, acao: () => Cena121.silencio(1.5) },
-      // (daqui em diante, os eventos vêm 1,5s depois no relógio de verdade: o tempo do áudio não anda no silêncio)
-      // "cada ligação": a da esquerda engrossa; depois a da direita, enquanto a da esquerda volta; no "gastou", as duas no normal
-      { tempo: 29.2, acao: () => Cena121.crescerLigacoes(true, ["esq"]) },
-      { tempo: 29.75, acao: () => { Cena121.crescerLigacoes(false, ["esq"]); Cena121.crescerLigacoes(true, ["dir"]); } },
-      { tempo: 30.3, acao: () => Cena121.crescerLigacoes(false) },
-      { tempo: 30.6, acao: () => Cena121.rotuloPar() },                    // "um par": "1 par", pequeno, acima de cada traço
-      { tempo: 33.3, acao: () => Cena121.pulsarLigacoes() },               // "as duas ligações": os traços das duas pulsam
-      // "2 pares de elétrons": os dois elétrons de cada ligação aparecem dentro dela, indo e vindo até 37,8s
-      { tempo: 35.1, acao: () => { Cena121.vaiVem("esq", 2.7, 3); Cena121.vaiVem("dir", 2.7, 3); } },
-      // "apenas 4 de sobra": tudo volta ao normal ("1 par" sai) e o retângulo tracejado seleciona os 4 elétrons que sobraram
-      { tempo: 37.8, acao: () => { Cena121.rotuloPar(false); Cena121.retangulo(); } }
+      { tempo: 15.82, acao: () => { Cena112L.atomo("O"); Cena112L.atomo("H", "esq"); Cena112L.atomo("H", "dir"); } },
+      { tempo: 17.78, acao: () => Cena121.crescerAtomo(["meio"]) },         // "o oxigênio no meio": o O aumenta
+      { tempo: 19.58, acao: () => Cena121.central(1) },                     // "átomo central": "Átomo central", digitado
+      // "os hidrogênios são os periféricos": o O volta ao tamanho normal e os H aumentam ("Átomo central" sai); 1s depois, os H voltam
+      { tempo: 21.18, acao: () => { Cena121.crescerAtomo(["meio"], false); Cena121.crescerAtomo(["esq", "dir"]); Cena121.tirarCentral(); } },
+      { tempo: 22.18, acao: () => Cena121.crescerAtomo(["esq", "dir"], false) },
+      // "riscar assim...": a mãozinha risca uma ligação (a da direita); "E assim...": a outra (a da esquerda)
+      { tempo: 26.54, acao: () => Cena134.ligarComMao(["dir"], .6) },
+      { tempo: 28.06, acao: () => Cena134.ligarComMao(["esq"]) },
+      // depois do "E assim": o som para 1s, com aplausos (a mãozinha termina a ligação)
+      { tempo: 28.94, acao: () => { Cena121.silencio(1); try { new Audio("audio/vfx/applause.mp3").play().catch(() => {}); } catch (_) {} } },
+      // "cada traço": o da esquerda engrossa; depois o da direita, enquanto o da esquerda volta; no "gastou", os dois no normal
+      { tempo: 30.1,  acao: () => Cena121.crescerLigacoes(true, ["esq"]) },
+      { tempo: 30.65, acao: () => { Cena121.crescerLigacoes(false, ["esq"]); Cena121.crescerLigacoes(true, ["dir"]); } },
+      { tempo: 31.18, acao: () => Cena121.crescerLigacoes(false) },
+      { tempo: 31.86, acao: () => Cena121.rotuloPar() },                    // "um par": "1 par", pequeno, acima de cada traço
+      { tempo: 34.54, acao: () => Cena121.pulsarLigacoes() },               // "as duas ligações": os traços das duas pulsam
+      // "2 pares de elétrons": os dois elétrons de cada ligação aparecem dentro dela, indo e vindo por 2s
+      { tempo: 36.38, acao: () => { Cena121.vaiVem("esq", 2, 3); Cena121.vaiVem("dir", 2, 3); } },
+      // "restando apenas 2 pares": tudo volta ao normal ("1 par" sai) e o retângulo tracejado seleciona os 4 elétrons que sobraram
+      { tempo: 38.41, acao: () => { Cena121.rotuloPar(false); Cena121.retangulo(); } }
     ],
     // no fim: o brilho e o retângulo saem e, no lugar do play, o botão "Próximo passo" (leva ao 11.3)
     aoFim: () => { Cena12.brilho([0, 1, 2, 3, 4, 5, 6, 7], false); Cena121.retangulo(false); Cena121.rotuloPar(false); ui.semPlay(true); Cena11Copo.botaoPasso1(3, "Próximo passo"); } },
