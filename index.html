@@ -432,7 +432,7 @@
   .c11-rot-central { color: #FF4B3E; }
   .c11-rot-perif { color: #F4F7FB; translate: -50% 0; }
   .c11-rot.grande { scale: 1.25; }
-  .c11-rot.branco { color: #F4F7FB; }
+  .c11-rot.c11-rot-central.branco { color: #F4F7FB; }
   .c5-lupa.fixa::after { content: none; }   /* (11.1: sem o cabo) */
   .c5-lupa::before, .c5-lupa::after { pointer-events: none; }
   .c5-lupa::before {        /* reflexo no vidro da lente */
@@ -1820,7 +1820,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v488 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v489 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3913,7 +3913,7 @@ const NARRACOES = [
       { tempo: 29.5,  acao: () => Cena11Copo.realceRotulo("perif", false) },     // tudo volta ao tamanho normal
       // "alguns exemplos": os textos saem e a água vira a face de um cubo, que gira pelas moléculas e para no CH₄ aos 35s
       { tempo: 32,    acao: () => { Cena11Copo.tirarRotulos(); Cena11F.virar(); } },
-      { tempo: 35,    acao: () => Cena11Copo.rotulo("central", { fade: true }) },   // "Átomo central", pronto (em fade), em cima
+      { tempo: 35,    acao: () => Cena11Copo.rotulo("central", { fade: true, branco: true }) },   // "Átomo central", pronto (em fade), em cima — branco, como ficou aos 28s
       { tempo: 35.16, acao: () => Cena11F.liberar() },                     // a mãozinha mostra o gesto e o aluno gira o cubo
       { tempo: 36.5,  acao: () => Cena11Copo.rotulo("perif", { fade: true }) }      // "Átomos periféricos", embaixo
     ],
@@ -9678,7 +9678,7 @@ const Cena11Copo = {
   // 11.1A: "Átomo central" (em cima da molécula, no vermelho do O) e "Átomos periféricos" (embaixo, no branco dos H);
   // dur: digitado em dur segundos · fade: já pronto, em fade. O lugar é medido uma vez, na água parada no meio
   ROTULOS: { central: "Átomo central", perif: "Átomos periféricos" },
-  rotulo(tipo, { dur = 1, fade = false } = {}) {
+  rotulo(tipo, { dur = 1, fade = false, branco = false } = {}) {
     if (this.$(`.c11-rot-${tipo}:not(.saindo)`)) return;
     const ctx = this.ctx; if (!ctx || !ctx.mol) return;
     if (!this.lugarRot) {
@@ -9690,6 +9690,7 @@ const Cena11Copo = {
     const L = this.lugarRot;
     Palco.adicionar(`<p class="c11-rot c11-rot-${tipo}" style="left:${L.x}px;top:${tipo === "central" ? L.cima : L.baixo}px"></p>`);
     const el = this.$(`.c11-rot-${tipo}:not(.saindo)`);
+    if (branco) el.classList.add("branco");
     if (fade) { el.textContent = this.ROTULOS[tipo]; Palco.animar(el, [{ opacity: 0 }, { opacity: 1 }], { duracao: .6, easing: "ease-out" }); }
     else Palco.digitar(el, this.ROTULOS[tipo], dur);
   },
