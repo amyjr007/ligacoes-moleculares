@@ -363,9 +363,6 @@
   /* áudio 12: o cubo do copo para o frasco de amônia — faces sem fundo e sem corte (no tablet e no celular o copo fica deslocado) */
   .c12-cubo .c3-face { overflow: visible; background: none; border-color: transparent; }
   /* 11.1: só o recorte em volta do copo vira (a "tela" de dentro de cada face é do tamanho do palco, deslocada) */
-  .c11v-cubo { z-index: 2; }
-  .c11v-cubo .c3-face { overflow: hidden; background: none; border-color: transparent; border-radius: 16px; }
-  .c11v-tela { position: absolute; }
   /* 11.2: o retângulo em volta dos elétrons que sobraram na fileira */
   .c121-ret { position: absolute; z-index: 3; pointer-events: none; border: 2px dashed #FFC24B; border-radius: 12px; box-shadow: 0 0 14px rgba(255,194,75,.45); }
   .c3-f2 canvas { display: block; width: 100%; height: 100%; }
@@ -1813,7 +1810,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v484 · 03/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v485 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3863,7 +3860,8 @@ const NARRACOES = [
       { tempo: 7,    acao: () => Cena11.ctl && Cena11.ctl.pulsar(0) },                // pulsa um átomo
       { tempo: 7.7,  acao: () => Cena11.ctl && Cena11.ctl.pulsar(1) },                // e depois o outro
       // de 14s a 22s, uma poliatômica nova por segundo (o mesmo giro da troca); aos 23s, de volta ao metano
-      ...["amonia", "sulfurico", "pentacloreto", "carbonico", "tetracloreto", "hexafluoreto", "etano", "nitrico", "benzeno", "metano"]
+      // (só moléculas com um átomo central — todos os outros ligados a ele —: a lógica que vem nas aulas seguintes)
+      ...["amonia", "pentacloreto", "gascarbonico", "tetracloreto", "hexafluoreto", "trifluoretoboro", "trioxidoenxofre", "sulfidrico", "cianidrico", "metano"]
         .map((tipo, k) => ({ tempo: 14 + k, acao: () => Cena11.ctl && Cena11.ctl.transformar(tipo) })),
       { tempo: 17,   acao: () => { Cena11.legenda("Moléculas poliatômicas"); Cena11.realcarPoli(); } },   // legenda e título
       { tempo: 28,   acao: () => Cena11.ctl && Cena11.ctl.sequencia(1, true) },       // de novo, sem parar até os 30s
@@ -3874,11 +3872,14 @@ const NARRACOES = [
   // a molécula de água (os eventos antigos do 11.1 estão guardados em guardado/v170 - audios 11 antigos)
   // (fora do sumário: o 35 é o 11.1A2, "A molécula de água")
   { id: "dialogo11_1", titulo: "O copo de água", src: "audio/audio_moleculas_11.1.mp3", semNav: true,
-    inicio: () => Cena11.tela(),
+    inicio: () => { Cena11.tela(); Cena11Copo.naSala = false; Palco.el.querySelectorAll(".c11-copo").forEach(c => c.remove()); },   // (o copo recomeça invisível)
     eventos: [
-      // título numa linha só, no topo; o recorte da molécula vira como face de cubo e traz o copo com a lupa (o toque vale)
-      { tempo: 0.5,  acao: () => { Cena111.abrir(false); Cena11Copo.virarDaMolecula(); } },
-      { tempo: 5,    acao: () => { Cena11Copo.mostrar(); Cena11Copo.lupa(); Cena11Copo.liberar(); } }   // o copo de água, no centro, com a lupa mostrando as moléculas; o toque já vale (corta o áudio)
+      // título numa linha só, no topo; a molécula e a legenda somem em fade. O copo da cena já nasce (invisível), no lugar do
+      // copo da bancada: é por ele que a câmera sabe onde parar.
+      // 1s: o laboratório clareia; 4 → 5s: a câmera vai até o copo d'água da bancada e para de frente para ele (Lab.roteiroPoli)
+      { tempo: 0,    acao: () => Cena11Copo.preparar() },
+      { tempo: 0.5,  acao: () => { Cena111.abrir(false); Cena11Copo.sumirMolecula(); } },
+      { tempo: 5,    acao: () => { Cena11Copo.mostrar(false); Cena11Copo.lupa(); Cena11Copo.liberar(); } }   // o copo de água (no lugar do da bancada), com a lupa mostrando as moléculas; o toque já vale (corta o áudio)
     ],
     // no fim, o copo pode ser tocado: a molécula sai de dentro dele e vem o 11.1A
     aoFim: () => { ui.semPlay(true); Cena11Copo.liberar(); } },
@@ -9331,8 +9332,8 @@ const Cena11 = {
     const luz = new THREE.DirectionalLight(0xffffff, 1.2); luz.position.set(3, 5, 7); cena.add(luz);
     const luz2 = new THREE.DirectionalLight(0xA3DBF7, .5); luz2.position.set(-6, -3, -4); cena.add(luz2);
     const mat = cor => { const m = new THREE.MeshPhysicalMaterial({ color: cor, roughness: .3, clearcoat: .7, clearcoatRoughness: .18 }); m.emissive = new THREE.Color(cor); m.emissiveIntensity = 0; return m; };
-    const CORES = { C: 0x404040, H: 0xFFFFFF, Cl: 0x1FF01F, N: 0x3050F8, O: 0xFF0D0D, S: 0xFFE030, P: 0xFF8000, F: 0x90E050, L: 0xC8C8C8 };
-    const RAIO = { C: .62, H: .4, Cl: .62, N: .58, O: .55, S: .72, P: .7, F: .5 };
+    const CORES = { C: 0x404040, H: 0xFFFFFF, Cl: 0x1FF01F, N: 0x3050F8, O: 0xFF0D0D, S: 0xFFE030, P: 0xFF8000, F: 0x90E050, B: 0xFFB5B5, L: 0xC8C8C8 };
+    const RAIO = { C: .62, H: .4, Cl: .62, N: .58, O: .55, S: .72, P: .7, F: .5, B: .6 };
     const esf = new THREE.SphereGeometry(1, 48, 32), bas = new THREE.CylinderGeometry(.12, .12, 1, 20);
     const mol = new THREE.Group(); cena.add(mol);
     let atomos = [];   // { m: malha, r: raio }
@@ -9352,26 +9353,19 @@ const Cena11 = {
     const hNoO = (O, dobra) => O.clone().add(O.clone().normalize().applyAxisAngle(V(0, 0, 1), dobra).multiplyScalar(1.05));
     // cada molécula: [[elemento, posição], ...] e as ligações [i, j]
     const MOLS = {
+      // (todas com um átomo central)
+      gascarbonico: () => ({ at: [["C", V(0, 0, 0)], ["O", V(-1.65, 0, 0)], ["O", V(1.65, 0, 0)]], lig: [[0, 1], [0, 2]] }),   // CO₂, linear
+      trifluoretoboro: () => ({ at: [["B", V(0, 0, 0)], ...plano(1.7, [90, 210, 330]).map(p => ["F", p])], lig: [[0, 1], [0, 2], [0, 3]] }),   // BF₃, trigonal plana
+      trioxidoenxofre: () => ({ at: [["S", V(0, 0, 0)], ...plano(1.75, [90, 210, 330]).map(p => ["O", p])], lig: [[0, 1], [0, 2], [0, 3]] }),   // SO₃, trigonal plana
+      sulfidrico: () => { const S = V(0, .4, 0), a = 46 * Math.PI / 180;   // H₂S, angular
+        return { at: [["S", S], ["H", V(-1.55 * Math.sin(a), .4 - 1.55 * Math.cos(a), 0)], ["H", V(1.55 * Math.sin(a), .4 - 1.55 * Math.cos(a), 0)]], lig: [[0, 1], [0, 2]] }; },
+      cianidrico: () => ({ at: [["C", V(0, 0, 0)], ["H", V(-1.45, 0, 0)], ["N", V(1.45, 0, 0)]], lig: [[0, 1], [0, 2]] }),   // HCN, linear (o C no meio)
       amonia: () => { const N = V(0, .35, 0); return { at: [["N", N], ...tetra.slice(1).map(d => ["H", d.clone().multiplyScalar(1.6).add(N)])], lig: [[0, 1], [0, 2], [0, 3]] }; },
       tetracloreto: () => ({ at: [["C", V(0, 0, 0)], ...tetra.map(d => ["Cl", d.clone().multiplyScalar(2)])], lig: [[0, 1], [0, 2], [0, 3], [0, 4]] }),
-      sulfurico: () => { const O = tetra.map(d => d.clone().multiplyScalar(1.75));
-        return { at: [["S", V(0, 0, 0)], ...O.map(p => ["O", p]), ["H", hNoO(O[2], .8)], ["H", hNoO(O[3], -.8)]], lig: [[0, 1], [0, 2], [0, 3], [0, 4], [3, 5], [4, 6]] }; },
-      carbonico: () => { const O = plano(1.6, [90, 210, 330]);
-        return { at: [["C", V(0, 0, 0)], ...O.map(p => ["O", p]), ["H", hNoO(O[1], .9)], ["H", hNoO(O[2], -.9)]], lig: [[0, 1], [0, 2], [0, 3], [2, 4], [3, 5]] }; },
-      nitrico: () => { const O = plano(1.5, [90, 210, 330]);
-        return { at: [["N", V(0, 0, 0)], ...O.map(p => ["O", p]), ["H", hNoO(O[1], .9)]], lig: [[0, 1], [0, 2], [0, 3], [2, 4]] }; },
       pentacloreto: () => ({ at: [["P", V(0, 0, 0)], ["Cl", V(0, 2.1, 0)], ["Cl", V(0, -2.1, 0)],
         ...[0, 120, 240].map(a => ["Cl", V(2 * Math.cos(a * Math.PI / 180), 0, 2 * Math.sin(a * Math.PI / 180))])], lig: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]] }),
       hexafluoreto: () => ({ at: [["S", V(0, 0, 0)], ...[V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)].map(d => ["F", d.multiplyScalar(1.8)])],
         lig: [1, 2, 3, 4, 5, 6].map(k => [0, k]) }),
-      etano: () => { const at = [["C", V(-.78, 0, 0)], ["C", V(.78, 0, 0)]], lig = [[0, 1]];
-        [-1, 1].forEach((lado, c) => [0, 120, 240].forEach(a => { const g = (a + (lado > 0 ? 60 : 0)) * Math.PI / 180;
-          at.push(["H", V(lado * (.78 + .37), 1.04 * Math.cos(g), 1.04 * Math.sin(g))]); lig.push([c, at.length - 1]); }));
-        return { at, lig }; },
-      benzeno: () => { const at = [], lig = [];
-        for (let k = 0; k < 6; k++) { const a = k * 60 * Math.PI / 180; at.push(["C", V(1.4 * Math.cos(a), 1.4 * Math.sin(a), 0)]); }
-        for (let k = 0; k < 6; k++) { const a = k * 60 * Math.PI / 180; at.push(["H", V(2.45 * Math.cos(a), 2.45 * Math.sin(a), 0)]); lig.push([k, (k + 1) % 6], [k, k + 6]); }
-        return { at, lig }; }
     };
     let ajuste = 1;   // as moléculas grandes encolhem para caber (o metano é a medida)
     const construir = tipo => {
@@ -9563,47 +9557,27 @@ const Cena11Copo = {
     Vibra.tocar("quebra");
     document.getElementById("palco").animate([0, -9, 8, -6, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380, easing: "ease-out" });
   },
-  // 5s: o copo, no centro, surgindo
-  mostrar() {
+  // o copo já montado, invisível (11.1, 0s: a câmera do laboratório se guia por ele para parar de frente para o da bancada)
+  preparar() {
     if (this.$(".c11-copo")) return;
-    Palco.adicionar(`<div class="c11-copo" aria-label="Um copo com água"></div>`);
+    Palco.adicionar(`<div class="c11-copo" aria-label="Um copo com água" style="opacity:0"></div>`);
     const caixa = this.$(".c11-copo");
     this.saiu = false; this.liberado = false;
     this.ctx = Copo.montar(caixa, this.roteiro());
-    Palco.animar(caixa, [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duracao: .8, easing: "ease-out" });
     caixa.addEventListener("click", () => this.tocar());
   },
-  // 0,5s do 11.1: só o recorte em volta do copo vira como face de cubo (para a esquerda): na face que sai, a molécula
-  // e a legenda do áudio 11; na que entra, o copo com a lupa e as moléculas. O resto da tela (o título) fica parado
-  virarDaMolecula() {
-    if (this.$(".c11-copo")) return;
-    const P = Palco.el, W = P.clientWidth, Hp = P.clientHeight, pr = P.getBoundingClientRect();
-    const origem = [...P.querySelectorAll(".c11-mol, .c11-legenda")];
-    Palco.adicionar(`<div class="c11-copo" aria-label="Um copo com água" style="visibility:hidden"></div>`);
-    const caixa = this.$(".c11-copo");
-    // o recorte: o lugar do copo na tela (já com o ajuste do tablet), da largura do copo e um pouco mais
-    const r = caixa.getBoundingClientRect(), x = r.left - pr.left, y = r.top - pr.top;
-    const cw = Math.min(r.width, r.height * .82), cl = x + (r.width - cw) / 2;
-    Palco.adicionar(`<div class="c3-cubo c11v-cubo"><div class="c3-giro"><div class="c3-face c3-f1"><div class="c11v-tela"></div></div><div class="c3-face c3-f2"><div class="c11v-tela"></div></div></div></div>`);
-    const cubo = this.$(".c11v-cubo"), giro = cubo.querySelector(".c3-giro"), f1 = cubo.querySelector(".c3-f1"), f2 = cubo.querySelector(".c3-f2");
-    Object.assign(cubo.style, { left: `${cl}px`, top: `${y}px`, width: `${cw}px`, height: `${r.height}px` });
-    // dentro de cada face, uma "tela" do tamanho do palco, deslocada: o que vai nela fica no mesmo lugar em que estava
-    cubo.querySelectorAll(".c11v-tela").forEach(t => Object.assign(t.style, { left: `${-cl}px`, top: `${-y}px`, width: `${W}px`, height: `${Hp}px` }));
-    f1.style.transform = `translateZ(${cw / 2}px)`; f2.style.transform = `rotateY(90deg) translateZ(${cw / 2}px)`;
-    const z = `translateZ(${-cw / 2}px)`; giro.style.transform = z;
-    origem.forEach(el => f1.firstElementChild.append(el));
-    f2.firstElementChild.append(caixa); caixa.style.visibility = "";
-    this.saiu = false; this.liberado = false;
-    this.ctx = Copo.montar(caixa, this.roteiro());
-    // a lupa, já na face nova (a cena 3D precisa de um quadro para se ajustar ao tamanho antes de medir)
-    requestAnimationFrame(() => requestAnimationFrame(() => this.lupa()));
-    caixa.addEventListener("click", () => this.tocar());
-    const easing = "cubic-bezier(.65,0,.35,1)";
-    somCubo(.1);
-    Palco.animar(f1, [{ filter: "brightness(1)" }, { filter: "brightness(.35)" }], { duracao: 1.2, atraso: .1, easing });
-    Palco.animar(f2, [{ filter: "brightness(.35)" }, { filter: "brightness(1)" }], { duracao: 1.2, atraso: .1, easing });
-    Palco.animar(giro, [{ transform: `${z} rotateY(0deg)` }, { transform: `${z} rotateY(-90deg)` }], { duracao: 1.2, atraso: .1, easing })
-      .finished.then(() => { P.insertBefore(caixa, cubo); cubo.remove(); this.liberar(); }, () => {});
+  // 5s do 11.1: o copo surge (subir = false: só em fade — ele entra no lugar do copo da bancada, que então some)
+  mostrar(subir = true) {
+    this.preparar();
+    const caixa = this.$(".c11-copo"); if (!caixa || caixa.dataset.visto) return;
+    caixa.dataset.visto = "1"; caixa.style.opacity = "";
+    Palco.animar(caixa, subir ? [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }] : [{ opacity: 0 }, { opacity: 1 }], { duracao: .8, easing: "ease-out" })
+      .finished.then(() => { this.naSala = true; }, () => {});
+  },
+  // 0,5s do 11.1: a molécula e a legenda do áudio 11 somem em fade
+  sumirMolecula() {
+    Palco.el.querySelectorAll(".c11-mol, .c11-legenda").forEach(el =>
+      Palco.animar(el, [{ opacity: 1 }, { opacity: 0 }], { duracao: .5, fill: "forwards" }).finished.then(() => el.remove(), () => {}));
   },
   // áudio 12: um copo novo, com a molécula de água no centro, que volta para dentro dele (e o copo entra pela esquerda)
   voltar() {
@@ -15961,7 +15935,7 @@ const Lab = {
       if (rot.focoSe) this.palco.classList.toggle("lab-foco", !!rot.focoSe());   // (o resto escurece e embaça quando o roteiro pede)
       this.palco.classList.toggle("lab-nitido", !!(rot.nitidoSe && rot.nitidoSe()));   // (ou fica nítido)
       this.palco.classList.toggle("lab-claro", !!(rot.claroSe && rot.claroSe()));      // (ou normal: nítido e sem o véu)
-      const chave = JSON.stringify(this.livre || rot.cam(this.tRot, this.cam[this.ori()])) + W + "x" + H + (rot.destaqueSe ? rot.destaqueSe() : "") + (typeof rot.destaque === "function" ? rot.destaque() : "");
+      const chave = JSON.stringify(this.livre || rot.cam(this.tRot, this.cam[this.ori()])) + W + "x" + H + (rot.destaqueSe ? rot.destaqueSe() : "") + (typeof rot.destaque === "function" ? rot.destaque() : "") + (rot.semCopo ? "s" : "");
       // (a câmera andando: desenha em 1× — ver desenhar —; parada por 1/4 s, desenha de novo em resolução cheia)
       if (chave !== ultima) {
         const primeira = !ultima; ultima = chave; this.movendo = !primeira;
@@ -16074,16 +16048,47 @@ const Lab = {
     };
   },
   // as poliatômicas (do cartão da nota do quiz de Lewis em diante): a câmera vai da posição do quiz de Lewis para a da
-  // capa (1,5s — CAPA), no lugar da tela que virava. t0: quando começou (sem t0 — entrando direto —, ela já está lá)
+  // capa (1,5s — CAPA), no lugar da tela que virava. t0: quando começou (sem t0 — entrando direto —, ela já está lá).
+  // No 11.1: 1s, o laboratório clareia; 4 → 5s, a câmera vai até o copo d'água da bancada e para de frente para ele
+  // (poseCopo11). Dali em diante ela fica no copo; o copo da bancada some quando o da cena (Cena11Copo) já está no lugar dele
   roteiroPoli(t0 = 0) {
+    const iC = () => NARRACOES.findIndex(n => n.id === "dialogo11_1");
+    const s = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
     return {
       desde: "dialogo10_12",
-      cam: () => {
-        const o = this.ori(), Q = this.CAPA[o]; if (!t0) return Q;
-        const s = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+      claroSe: () => Player.indice === iC() && this.tRot >= 1,
+      get semCopo() { const i = Player.indice, c = iC(); return c >= 0 && (i > c || (i === c && !!Cena11Copo.naSala)); },
+      cam: (t) => {
+        const o = this.ori(), Q = this.CAPA[o], i = Player.indice, c = iC();
+        if (c >= 0 && i > c) return this.poseCopo11();
+        if (c >= 0 && i === c) return t < 4 ? Q : this.misturar(Q, this.poseCopo11(), s(t - 4));
+        if (!t0) return Q;
         return this.misturar(this.QUIZ_LEWIS[o], Q, s((performance.now() - t0) / 1500));
       }
     };
+  },
+  // 11.1: a câmera de frente para o copo da bancada, de modo que o copo da cena (Cena11Copo, invisível até os 5s) caia
+  // exatamente em cima dele: a câmera do copo da cena passada para a sala (Cena4R.roteiroLab) e, como o palco é maior que
+  // a caixa do copo, virada um pouco para o meio do palco (sem o setViewOffset: assim ela anda junto com as outras).
+  // Guardada por tamanho de tela (o copo sai no 11.1A); sem o copo da cena, a 70 cm do copo, como no áudio 3
+  poseCopo11() {
+    const W = this.palco.clientWidth, H = this.palco.clientHeight, tam = `${W}x${H}`, ctx = Cena11Copo.ctx;
+    const n = NARRACOES[Player.indice];
+    if (ctx && ctx.camera && ctx.caixa && ctx.caixa.isConnected && !Cena11Copo.saiu && n && n.id === "dialogo11_1") {
+      const m = Cena4R.roteiroLab(ctx, []).cam(0, null);
+      if (m && m.vista) {
+        const [fw, fh, x, y, w, h] = m.vista, f = (fh / 2) / Math.tan(m.fov * Math.PI / 360);
+        const dx = x + w / 2 - fw / 2, dy = y + h / 2 - fh / 2;
+        const F = new THREE.Vector3(...m.alvo).sub(new THREE.Vector3(...m.pos)).normalize();
+        const D = new THREE.Vector3().crossVectors(F, new THREE.Vector3(0, 1, 0)).normalize(), U = new THREE.Vector3().crossVectors(D, F);
+        const v = F.multiplyScalar(f).addScaledVector(D, dx).addScaledVector(U, -dy).normalize();
+        const r = q => Math.round(q * 1e4) / 1e4;
+        this.copo11 = { tam, pose: { pos: m.pos, alvo: m.pos.map((p, k) => r(p + v.getComponent(k))), fov: r(2 * Math.atan((h / 2) / f) * 180 / Math.PI) } };
+      }
+    }
+    if (this.copo11 && this.copo11.tam === tam) return this.copo11.pose;
+    const C = this.COPO, u = this.angulos(this.OLHAR_COPO.pos, this.OLHAR_COPO.alvo);
+    return this.olhando([C.x, .99, C.z], u.yaw, u.pitch, .7, 30);
   },
   // entre duas câmeras: a posição anda reto e os ângulos giram juntos (pelo lado mais curto)
   misturar(A, B, k) {
