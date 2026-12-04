@@ -1820,7 +1820,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v489 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v490 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3903,7 +3903,7 @@ const NARRACOES = [
     eventos: [
       // (áudio regravado na ElevenLabs em 03/12/2026; os tempos vêm das marcas do texto — ferramentas/tempos/11.1A.json)
       // (o tamanho do O e dos H vem do tempo do áudio — Cena11Copo.escalas11A: O maior 9 → 12,9s e 25,2 → 27s; H maiores
-      //  12,9 → 25,2s e 27 → 29,5s)
+      //  12,9 → 14,9s e 27 → 29,5s)
       { tempo: 8,     acao: () => Cena11F.preparar() },                    // (as fotos das moléculas das faces do cubo, prontas antes)
       { tempo: 10,    acao: () => Cena11Copo.rotulo("central", { dur: .9 }) },    // "átomo central": digitado em cima da molécula, no vermelho do O
       { tempo: 13.5,  acao: () => Cena11Copo.rotulo("perif", { dur: 1.1 }) },     // "os periféricos": digitado embaixo, no branco dos H
@@ -3913,6 +3913,7 @@ const NARRACOES = [
       { tempo: 29.5,  acao: () => Cena11Copo.realceRotulo("perif", false) },     // tudo volta ao tamanho normal
       // "alguns exemplos": os textos saem e a água vira a face de um cubo, que gira pelas moléculas e para no CH₄ aos 35s
       { tempo: 32,    acao: () => { Cena11Copo.tirarRotulos(); Cena11F.virar(); } },
+      { tempo: 32.8,  acao: () => Cena121.silencio(1) },                   // pausa de 1s no som (as animações seguem)
       { tempo: 35,    acao: () => Cena11Copo.rotulo("central", { fade: true, branco: true }) },   // "Átomo central", pronto (em fade), em cima — branco, como ficou aos 28s
       { tempo: 35.16, acao: () => Cena11F.liberar() },                     // a mãozinha mostra o gesto e o aluno gira o cubo
       { tempo: 36.5,  acao: () => Cena11Copo.rotulo("perif", { fade: true }) }      // "Átomos periféricos", embaixo
@@ -9669,11 +9670,11 @@ const Cena11Copo = {
     Vibra.tocar("toqueAgua");
     if (NARRACOES[Player.indice] && NARRACOES[Player.indice].id === "dialogo11_1") Player.seguirSozinho(true);
   },
-  // 11.1A: o tamanho do O e dos H (1 = normal), no tempo do áudio: o O cresce aos 9s e volta aos 12,9s, quando os H crescem;
-  // aos 25,2s o O cresce de novo (os H voltam); aos 27s os H crescem (o O volta); aos 29,5s tudo normal
+  // 11.1A: o tamanho do O e dos H (1 = normal), no tempo do áudio: o O cresce aos 9s e volta aos 12,9s, quando os H crescem
+  // por 2s (voltam aos 14,9s); aos 25,2s o O cresce de novo; aos 27s os H crescem (o O volta); aos 29,5s tudo normal
   escalas11A(tA) {
     const r = t0 => this.suave((tA - t0) / .4);
-    return [1 + .3 * (r(9) - r(12.9) + r(25.2) - r(27)), 1 + .35 * (r(12.9) - r(25.2) + r(27) - r(29.5))];
+    return [1 + .3 * (r(9) - r(12.9) + r(25.2) - r(27)), 1 + .35 * (r(12.9) - r(14.9) + r(27) - r(29.5))];
   },
   // 11.1A: "Átomo central" (em cima da molécula, no vermelho do O) e "Átomos periféricos" (embaixo, no branco dos H);
   // dur: digitado em dur segundos · fade: já pronto, em fade. O lugar é medido uma vez, na água parada no meio
