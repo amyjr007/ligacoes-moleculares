@@ -1820,7 +1820,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v487 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v488 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3890,7 +3890,8 @@ const NARRACOES = [
       // 1s: o laboratório clareia; 4 → 5s: a câmera vai até o copo d'água da bancada e para de frente para ele (Lab.roteiroPoli)
       { tempo: 0,    acao: () => Cena11Copo.preparar() },
       { tempo: 0.5,  acao: () => { Cena111.abrir(false); Cena11Copo.sumirMolecula(); } },
-      { tempo: 5,    acao: () => { Cena11Copo.mostrar(false); Cena11Copo.lupa(); Cena11Copo.liberar(); } }   // o copo de água (no lugar do da bancada), com a lupa mostrando as moléculas; o toque já vale (corta o áudio)
+      { tempo: 5,    acao: () => { Cena11Copo.mostrar(false); Cena11Copo.liberar(); } },   // o copo de água (no lugar do da bancada); o toque já vale (corta o áudio)
+      { tempo: 6.5,  acao: () => Cena11Copo.lupa() }                                   // a lupa, mostrando as moléculas
     ],
     // no fim, o copo pode ser tocado: a molécula sai de dentro dele e vem o 11.1A
     // (3s sem nenhum toque: "Toque na lupa" e a mãozinha tocando nela; somem e voltam a cada 5s — Cena11Copo.lembrete)
