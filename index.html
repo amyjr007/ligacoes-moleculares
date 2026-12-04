@@ -1820,7 +1820,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v492 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v493 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -9668,6 +9668,14 @@ const Cena11Copo = {
     Vibra.tocar("toqueAgua");
     if (NARRACOES[Player.indice] && NARRACOES[Player.indice].id === "dialogo11_1") Player.seguirSozinho(true);
   },
+  // o ponto da cena 3D do copo (no plano da molécula, z = 0) que cai no meio do palco (o quadro 3D pode estar deslocado:
+  // no celular e no tablet ele é mais baixo, e sobe quando a molécula sai)
+  meioPalco(ctx) {
+    const T = ctx.THREE, r = ctx.renderer.domElement.getBoundingClientRect(), P = Palco.el.getBoundingClientRect(); if (!r.width || !r.height) return null;
+    const x = (P.left + P.width / 2 - r.left) / r.width * 2 - 1, y = -((P.top + P.height / 2 - r.top) / r.height * 2 - 1);
+    const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x, y), ctx.camera);
+    const q = new T.Vector3(); return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), 0), q) ? q : null;
+  },
   // 11.1A: o tamanho do O e dos H (1 = normal), no tempo do áudio: o O cresce aos 9s e volta aos 12,9s, quando os H crescem
   // por 2s (voltam aos 14,9s); aos 25,2s o O cresce de novo; aos 27s os H crescem (o O volta); aos 29,5s tudo normal
   escalas11A(tA) {
@@ -9747,7 +9755,7 @@ const Cena11Copo = {
         // o copo inteiro no meio, com folga em volta
         const c = { x0: -1.7, x1: 1.7, y0: -.3, y1: 3.2 };
         const dist = 1.04 * Math.max((c.y1 - c.y0) / 2 / tg, (c.x1 - c.x0) / 2 / (tg * ctx.camera.aspect));
-        ctx.centro = new T.Vector3(0, (c.y0 + c.y1) / 2, 0);
+        ctx.centro = new T.Vector3(0, (c.y0 + c.y1) / 2, 0); ctx.meio = null;   // (outra tela: o meio do palco é medido de novo)
         ctx.camera.fov = 28;
         ctx.camera.position.set(0, ctx.centro.y + dist * .12, dist);
         ctx.camera.lookAt(ctx.centro); ctx.camera.updateProjectionMatrix();
@@ -9763,10 +9771,13 @@ const Cena11Copo = {
         const k = 1 - Math.pow(1 - p, 3);
         // o copo sai pela esquerda
         ctx.copo.position.x = -(ctx.meiaLargura + 2.4) * (p * p * (3 - 2 * p));
-        // a molécula sai de dentro da água, sobe em arco girando e para no centro, de frente
+        // a molécula sai de dentro da água, sobe em arco girando e para no centro do palco, de frente (ctx.meio: o ponto da
+        // cena 3D que cai no meio do palco — medido enquanto o quadro 3D ainda anda, no celular e no tablet, e guardado depois)
         m.visible = p > 0;
+        if (p > 0 && ctx.t1 === undefined && (!ctx.meio || p < 1 || ctx.caixa.getAnimations({ subtree: true }).some(a => a.playState === "running")))
+          ctx.meio = cena.meioPalco(ctx) || ctx.meio;
         if (p > 0) {
-          const de = ctx.origemMol ? ctx.origemMol.clone() : new T.Vector3(ctx.copo.position.x, 1.3, 0), para = ctx.centro.clone();   // (origemMol: tocou na lupa)
+          const de = ctx.origemMol ? ctx.origemMol.clone() : new T.Vector3(ctx.copo.position.x, 1.3, 0), para = (ctx.meio || ctx.centro).clone();   // (origemMol: tocou na lupa)
           m.position.lerpVectors(de, para, k);
           m.position.y += Math.sin(k * Math.PI) * 1.1;
           m.quaternion.setFromEuler(new T.Euler((1 - k) * Math.PI * .8, (1 - k) * Math.PI * 4, (1 - k) * Math.PI * .5));
@@ -9816,7 +9827,7 @@ const Cena11Copo = {
         // 11.1B: a molécula encolhe e vai para o lado esquerdo da fórmula, lá no topo
         if (ctx.t1 !== undefined) {
           const q0 = Math.min((ctx.tAcao - ctx.t1) / cena.ENCOLHE, 1), q = q0 * q0 * (3 - 2 * q0);
-          m.position.lerpVectors(ctx.centro, ctx.pPeq, q);
+          m.position.lerpVectors(ctx.meio || ctx.centro, ctx.pPeq, q);
           m.scale.setScalar(ctx.escMol + (ctx.escPeq - ctx.escMol) * q);
           if (q0 < 1) m.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(2 * Math.PI * q, 2 * Math.PI * q, 0)));   // viaja girando em 3D
         }
@@ -10039,7 +10050,8 @@ const Cena11F = {
     const esf = new T.SphereGeometry(1, 48, 32), m = ctx.mol, u = m.userData;
     // a água na pose de descanso (de frente, no meio, H encostados)
     const guarda = { p: m.position.clone(), q: m.quaternion.clone(), s: m.scale.clone(), v: m.visible, copo: ctx.copo.visible };
-    m.position.copy(ctx.centro); m.quaternion.identity(); m.scale.setScalar(ctx.escMol); m.visible = true; ctx.copo.visible = false;
+    const meio = ctx.meio || ctx.centro;   // (onde a água parou: o meio do palco)
+    m.position.copy(meio); m.quaternion.identity(); m.scale.setScalar(ctx.escMol); m.visible = true; ctx.copo.visible = false;
     u.Hs.forEach((h, i) => { h.position.copy(u.baseH[i]); h.scale.setScalar(u.rH); });
     m.updateMatrixWorld(true);
     const A = this.medir(m, T), imgs = {};
@@ -10053,7 +10065,7 @@ const Cena11F = {
     this.SEQ.slice(1).forEach(nome => {
       const g = this.molecula(nome, T, mat, esf);
       // do tamanho da água e com o mesmo centro
-      g.position.copy(ctx.centro); g.scale.setScalar(ctx.escMol); ctx.cena.add(g);
+      g.position.copy(meio); g.scale.setScalar(ctx.escMol); ctx.cena.add(g);
       g.scale.multiplyScalar(A.r / this.medir(g, T).r);
       g.position.add(A.c.clone().sub(this.medir(g, T).c)); ctx.renderer.render(ctx.cena, ctx.camera); imgs[nome] = cv.toDataURL("image/png");
       ctx.cena.remove(g); g.traverse(o => o.material && o.material.dispose());
