@@ -1820,7 +1820,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v494 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v495 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3937,20 +3937,23 @@ const NARRACOES = [
   // todos 11s mais cedo — o H₂O já está no topo, vindo do 11.1B
   { id: "dialogo11_1C", titulo: "Passo 1", src: "audio/audio_moleculas_11.1C.mp3", semNav: true, extra: true,
     eventos: [
-      { tempo: 0,    acao: () => { ModoLivre.sair(); Cena12.passo1(5); } },   // (o modo livre sai); "Passo 1: Somar os elétrons de valência" (até 5s)
-      { tempo: 13.6, acao: () => Cena12.letra("O") },                      // o O cresce
-      { tempo: 15,   acao: () => Cena12N.familia("O", "6A") },             // "6A" em cima do O, na cor do "6 e⁻"
-      // (a saída dos elétrons para a fileira foi tirada: vai ser refeita)
-      { tempo: 17.5, acao: () => Cena12N.lado("dir", 6, "O") },             // "6 e⁻" à direita da fórmula, ao lado do O
-      { tempo: 20,   acao: () => { Cena12.letra("O", false); Cena12.letra("H"); } },   // o O volta (o 6A fica); o H cresce
-      { tempo: 21.7, acao: () => { Cena12.familia("H", "1A"); const a = Cena12.$('.c12-l[data-l="H"] .c12-fam'); if (a) a.style.color = "var(--celeste)"; } },   // "1A" em cima do H, em celeste
-      { tempo: 24.3, acao: () => Cena12N.lado("esq", 1, "H", "var(--celeste)") },   // "1 e⁻" à esquerda, ao lado do H, em celeste
-      { tempo: 26.5, acao: () => Cena12.letra("2") },                      // o "2" cresce
-      { tempo: 29,   acao: () => Cena12N.mais("esq", 1) },                  // "+ 1 e⁻" junto do "1 e⁻" (o outro H)
-      // o H e o "2" voltam; o "1 e⁻ + 1 e⁻" e o "6 e⁻" crescem (e ficam assim até o fim do áudio)
-      { tempo: 32,   acao: () => { Cena12.letra("H", false); Cena12.letra("2", false); Cena12N.realcarLado("esq"); Cena12N.realcarLado("dir"); } },
-      // a pergunta, digitada; as opções entram no fim do áudio (o certo: 8 e⁻). O acerto traz a festa e o 11.1D
-      { tempo: 33.5, acao: () => Cena12N.pergunta("Qual é o total de elétrons de valência para montar a molécula?",
+      // (áudio regravado na ElevenLabs em 04/12/2026 em duas vozes, juntas num arquivo só: o "Passo 1" na voz 2 — Leonardo — e
+      //  o resto na de sempre — Lendário —, que começa aos 5,64s; os tempos vêm das marcas — ferramentas/tempos/11.1C.json)
+      // (o modo livre sai); o passo 1, digitado igual à fala, enquanto a voz 2 fala
+      { tempo: 0,     acao: () => { ModoLivre.sair(); Cena12.passo1(5.2, " Calcule o total de elétrons de valência de todos os átomos da molécula."); } },
+      { tempo: 5.6,   acao: () => Cena121.silencio(1.5) },                  // pausa de 1,5s entre as duas vozes
+      { tempo: 13.04, acao: () => Cena12.letra("O") },                      // "oxigênio": o O cresce
+      { tempo: 14.36, acao: () => Cena12N.familia("O", "6A") },             // "6A" em cima do O, na cor do "6 e⁻"
+      { tempo: 17.08, acao: () => Cena12N.lado("dir", 6, "O") },             // "seis elétrons": "6 e⁻" à direita da fórmula, ao lado do O
+      { tempo: 19.56, acao: () => { Cena12.letra("O", false); Cena12.letra("H"); } },   // "hidrogênio": o O volta (o 6A fica); o H cresce
+      { tempo: 21.4,  acao: () => { Cena12.familia("H", "1A"); const a = Cena12.$('.c12-l[data-l="H"] .c12-fam'); if (a) a.style.color = "var(--celeste)"; } },   // "1A" em cima do H, em celeste
+      { tempo: 23.56, acao: () => Cena12N.lado("esq", 1, "H", "var(--celeste)") },   // "apenas um elétron": "1 e⁻" à esquerda, ao lado do H, em celeste
+      { tempo: 26.52, acao: () => { Cena12.letra("H", false); Cena12.letra("2"); } },   // "dois hidrogênios": o H volta e o "2" cresce
+      { tempo: 28.76, acao: () => Cena12N.mais("esq", 1) },                  // "mais um elétron": "+ 1 e⁻" junto do "1 e⁻" (o outro H)
+      // "Somando": o "2" volta; o "1 e⁻ + 1 e⁻" e o "6 e⁻" crescem (e ficam assim até o fim do áudio)
+      { tempo: 31.76, acao: () => { Cena12.letra("2", false); Cena12N.realcarLado("esq"); Cena12N.realcarLado("dir"); } },
+      // "qual é o total…": a pergunta, digitada; as opções entram no fim do áudio (o certo: 8 e⁻). O acerto traz a festa e o 11.1D
+      { tempo: 34,    acao: () => Cena12N.pergunta("Qual é o total de elétrons de valência para montar a molécula?",
           [["6 e<sup>−</sup>", 0], ["7 e<sup>−</sup>", 0], ["8 e<sup>−</sup>", 1]], "dialogo11_1C", "dialogo11_1D") }
     ],
     // tudo volta ao normal; sem play: as opções entram (quem leva adiante é a resposta certa) e, até o aluno escolher,
@@ -11440,10 +11443,10 @@ const Cena12 = {
   // (no áudio 11.1 a tela é a das moléculas poliatômicas, com o corpo do 11.1: os efeitos do 12 acontecem nela)
   corpo() { if (this.$(".c113-titulo") || !this.$(".c111-corpo")) this.tela(); return this.$(".c111-corpo"); },
   // 1,8s: o passo 1, digitado
-  passo1(dur) {
+  passo1(dur, texto = " Somar os elétrons de valência.") {
     const c = this.corpo(); if (c.querySelector(".c111-passo")) return;
     c.insertAdjacentHTML("beforeend", `<p class="c111-passo"></p>`);
-    Palco.digitar(c.querySelector(".c111-passo"), [{ classe: "c111-rotulo", texto: "Passo 1:" }, { texto: " Somar os elétrons de valência." }], dur);
+    Palco.digitar(c.querySelector(".c111-passo"), [{ classe: "c111-rotulo", texto: "Passo 1:" }, { texto }], dur);
   },
   // uma letra da fórmula ("H", "2" ou "O") cresce com brilho (ligar = false: volta)
   letra(l, ligar = true) {
