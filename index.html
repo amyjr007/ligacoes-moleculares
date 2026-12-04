@@ -1820,7 +1820,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v490 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v491 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3907,10 +3907,8 @@ const NARRACOES = [
       { tempo: 8,     acao: () => Cena11F.preparar() },                    // (as fotos das moléculas das faces do cubo, prontas antes)
       { tempo: 10,    acao: () => Cena11Copo.rotulo("central", { dur: .9 }) },    // "átomo central": digitado em cima da molécula, no vermelho do O
       { tempo: 13.5,  acao: () => Cena11Copo.rotulo("perif", { dur: 1.1 }) },     // "os periféricos": digitado embaixo, no branco dos H
-      { tempo: 25.2,  acao: () => Cena11Copo.realceRotulo("central", true) },    // "um centro": o O e o texto dele crescem
-      { tempo: 27,    acao: () => { Cena11Copo.realceRotulo("central", false); Cena11Copo.realceRotulo("perif", true); } },   // "extremidades": agora os H e o texto deles
-      { tempo: 28,    acao: () => Cena11Copo.rotuloBranco() },             // o "Átomo central" fica branco
-      { tempo: 29.5,  acao: () => Cena11Copo.realceRotulo("perif", false) },     // tudo volta ao tamanho normal
+      // "um centro": o O cresce de novo e os dois textos saem em fade (aos 27s os H crescem; aos 29,5s tudo normal)
+      { tempo: 25.2,  acao: () => Cena11Copo.tirarRotulos() },
       // "alguns exemplos": os textos saem e a água vira a face de um cubo, que gira pelas moléculas e para no CH₄ aos 35s
       { tempo: 32,    acao: () => { Cena11Copo.tirarRotulos(); Cena11F.virar(); } },
       { tempo: 32.8,  acao: () => Cena121.silencio(1) },                   // pausa de 1s no som (as animações seguem)
