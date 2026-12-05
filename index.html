@@ -1824,7 +1824,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v507 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v508 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3007,6 +3007,9 @@ const Quiz = (() => {
   const TEXTOS = ENUNCIADOS.map(e => e.textContent);
   const DURACOES = [5.76, 8.08];
   let digRaf = 0, digEl = null;
+  // o som do teclado, o mesmo dos outros textos digitados (em loop, baixinho), só enquanto digita
+  const somDig = new Audio("audio/vfx/typing sound.mp3"); somDig.loop = true; somDig.volume = .12;
+  const paraSomDig = () => { try { somDig.pause(); somDig.currentTime = 0; } catch (_) {} };
   function poeDigitado(n, k) {
     const t = TEXTOS[n], e = ENUNCIADOS[n];
     e.innerHTML = "";
@@ -3015,16 +3018,18 @@ const Quiz = (() => {
   }
   function completaDigitacao() {
     cancelAnimationFrame(digRaf); digRaf = 0;
+    paraSomDig();
     if (digEl !== null) { ENUNCIADOS[digEl].textContent = TEXTOS[digEl]; digEl = null; }
   }
   function digita(n) {
     completaDigitacao();
     digEl = n;
     const t0 = performance.now(), dur = DURACOES[n] * 1000, total = TEXTOS[n].length;
+    try { somDig.currentTime = 0; somDig.play().catch(() => {}); } catch (_) {}
     const passo = agora => {
       const k = Math.min(total, Math.round(total * (agora - t0) / dur));
       poeDigitado(n, k);
-      if (k < total) digRaf = requestAnimationFrame(passo); else { digRaf = 0; digEl = null; }
+      if (k < total) digRaf = requestAnimationFrame(passo); else { digRaf = 0; digEl = null; paraSomDig(); }
     };
     digRaf = requestAnimationFrame(passo);
   }
