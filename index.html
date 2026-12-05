@@ -364,6 +364,11 @@
   @media (orientation: portrait) and (max-width: 600px) {
     /* o ↺ (repetir) no celular: 15px para a direita e 20px para baixo (ajuste da professora, palco de 352 × 580) */
     .btn-repetir { translate: 15px calc(-50% + 20px); }
+    /* áudio 4 (depois que "Fórmula Molecular" aparece; ajuste da professora aos 42,8s, palco de 352 × 580): a molécula 5,9%,
+       a fórmula / "Toque na fórmula molecular da água" 4,5% e as opções 7,5% da altura mais baixas */
+    #conteudoPalco:has(> .c4-formula) > .c3-quantico { translate: calc(var(--pw, 352px) * -.003) calc(var(--ph, 580px) * .059); transition: translate .6s ease; }
+    #conteudoPalco > .c4-formula { translate: calc(var(--pw, 352px) * .007) calc(var(--ph, 580px) * .045); }
+    #conteudoPalco > .c4-formula ~ .c4-opcoes { translate: calc(-50% + var(--pw, 352px) * -.003) calc(var(--ph, 580px) * .075); }
     .c1-definicao { font-size: calc(clamp(1.1rem, 4.6vw, 1.6rem) + 2px); }
     .c74-hund { translate: 0 2.5em; }
   }
@@ -1837,7 +1842,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v523 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v524 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
