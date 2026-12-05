@@ -1837,7 +1837,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v522 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v523 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3179,7 +3179,7 @@ const NARRACOES = [
       { tempo: 35,   acao: () => Cena4.hMaiores() },       // H maiores
       { tempo: 36,   acao: () => Cena4.simboloH() },       // símbolo H nas esferas (fade in)
       { tempo: 37,   acao: () => Cena4.oMaior() },         // H voltam; O maior, com símbolo
-      { tempo: 40,   acao: () => Cena4.trocarFormula("Toque na fórmula molecular da água") }   // "Fórmula Molecular" se apaga de trás para frente e a instrução é digitada no lugar
+      { tempo: 40,   acao: () => Cena4.trocarFormula("Toque na fórmula molecular da água", 0) }   // "Fórmula Molecular" se apaga de uma vez e a instrução é digitada no lugar
     ],
     aoFim: () => { ui.semPlay(true); Cena4.opcoes(); } },   // quiz: HO, H₂O ou HO₂ — sem play: quem leva adiante é a escolha
   // resposta do quiz: toca só depois do acerto (não aparece na navegação rápida)
@@ -5972,10 +5972,12 @@ const Cena4 = {
     this.posicionarFormula();
     Palco.digitar(this.$(".c4-formula"), "Fórmula Molecular", 1);
   },
-  // áudio 4, 40s: "Fórmula Molecular" se apaga letra por letra, de trás para frente (apagar s), e o texto novo é digitado no lugar (digitar s)
+  // áudio 4, 40s: "Fórmula Molecular" se apaga letra por letra, de trás para frente (apagar s; 0 = tudo de uma vez), e o texto
+  // novo é digitado no lugar (digitar s)
   trocarFormula(texto, apagar = .6, digitar = 1.6) {
     const f = this.$(".c4-formula"); if (!f || f.dataset.trocando) return;
     f.dataset.trocando = "1"; Palco.pararCursor(); f.classList.remove("com-cursor", "digita");
+    if (!apagar) { f.getAnimations({ subtree: true }).forEach(a => a.cancel()); f.textContent = ""; Palco.digitar(f, texto, digitar); return; }
     const letras = [...f.querySelectorAll(".ch")].reverse(), passo = apagar / Math.max(letras.length, 1);
     letras.forEach((ch, k) => Palco.animar(ch, [{ opacity: 1 }, { opacity: 1 }], { duracao: .02, atraso: k * passo, fill: "none" })
       .finished.then(() => ch.remove(), () => {}));
