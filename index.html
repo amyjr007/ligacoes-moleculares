@@ -1845,7 +1845,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v528 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v529 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -2328,7 +2328,7 @@
            acerta contando. -->
       <section class="q2-questao" data-n="2">
         <h3 class="q2-n">Questão 02</h3>
-        <p class="q2-enunciado">Agora a gente vai fazer o contrário: eu te dou a fórmula molecular e você marca o modelo de molécula que melhor representa a fórmula.</p>
+        <p class="q2-enunciado">Observe a fórmula química e marque o modelo de molécula que melhor representa a fórmula.</p>
 
         <div class="q2-caso" data-caso="2">
 
@@ -3029,7 +3029,9 @@ const Quiz = (() => {
      para nada pular na tela. Cortar a fala completa o texto na hora. */
   const ENUNCIADOS = questoes.map(q => q.querySelector(".q2-enunciado"));
   const TEXTOS = ENUNCIADOS.map(e => e.textContent);
-  const DURACOES = [5.76, 8.08];
+  // a digitação começa INICIO s depois do começo da fala e dura DURACOES s (até o fim dela): na questão 2, no "eu te dou..."
+  // (2,24s — ferramentas/tempos/5Q2.json), e o texto é outro, mais curto que a fala
+  const INICIO = [0, 2.24], DURACOES = [5.76, 5.84];
   let digRaf = 0, digEl = null;
   // o som do teclado, o mesmo dos outros textos digitados (em loop, baixinho), só enquanto digita
   const somDig = new Audio("audio/vfx/typing sound.mp3"); somDig.loop = true; somDig.volume = .12;
@@ -3069,7 +3071,8 @@ const Quiz = (() => {
     falaEspera = setTimeout(() => {
       falaEspera = 0;
       try { fala.play().catch(() => {}); } catch (_) {}
-      digita(n);                                       // digitado no mesmo tempo da fala
+      if (!INICIO[n]) digita(n);                       // digitado no mesmo tempo da fala
+      else falaEspera = setTimeout(() => { falaEspera = 0; digita(n); }, INICIO[n] * 1000);
     }, 1000);
   }
   modal.addEventListener("pointerdown", e => { if (e.target.closest(".q2-lupa, .q2-alt")) calaFala(); });
