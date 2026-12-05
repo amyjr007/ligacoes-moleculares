@@ -1845,7 +1845,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v532 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v533 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -15871,7 +15871,12 @@ const Player = {
     this.terminou = true;
     const n = NARRACOES[this.indice];
     if (n.aoFim) try { n.aoFim(Palco); } catch (e) { console.error(e); }   // ex.: quiz no fim da narração
-    if (this.seguirAoFim) { this.seguirAoFim = false; this.seguirSozinho(); }
+    if (this.seguirAoFim) { this.seguirAoFim = false; this.seguirSozinho(); return; }
+    // no fim de toda narração em que sobraria o play para seguir, vem o "OK" redondo no lugar dele (ele leva à seguinte,
+    // como o play levaria). Não quando o fim já pôs outra coisa (o "Quiz", o "Bora", sem play) nem na última narração
+    const f = ui.faixa, i = this.indice;
+    if (this.terminou && NARRACOES[i] === n && !f.classList.contains("sem-play") && !f.classList.contains("modo-quiz")
+        && !f.classList.contains("modo-entendi") && NARRACOES.some((x, k) => k > i && !x.oculta)) ui.modoEntendi(true, "OK");
   },
 
   // o aluno respondeu ao quiz com a narração ainda falando: ela se cala na hora (o que vem depois — a festa e a
