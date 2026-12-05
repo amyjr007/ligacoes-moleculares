@@ -581,6 +581,10 @@
   .c10-questao { position: absolute; left: 50%; top: 40%; translate: -50% -50%; width: min(90%, 24ch); margin: 0; z-index: 3; text-align: center;
     font-family: var(--display); font-weight: 700; line-height: 1.3; color: #fff; font-size: clamp(1.3rem, 3.4vmin + .6rem, 2.5rem); }
   .c72-pergunta:empty { display: none; }
+  /* 2º erro (11.1C): a conta, piscando, acima das opções; some ao tocar numa opção */
+  .c72-conta { font-weight: 800; font-size: 1.5em; color: var(--ambar, #f2c14e); text-align: center; margin: .2em 0 .5em;
+    animation: c72Pisca 1s ease-in-out infinite; }
+  @keyframes c72Pisca { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
   /* o cartão da nota, no fim do quiz */
   /* o cartão da nota (fim do quiz e fim dos exemplos livres): o aluno no alto, o anel âmbar com a nota e as estrelas, o título,
      os três números, a conquista (sem nenhum erro), o que revisar e os botões. Em pé, uma coluna; deitado, duas */
@@ -1820,7 +1824,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v500 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v501 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3955,7 +3959,7 @@ const NARRACOES = [
       // "qual é o total…": a pergunta, digitada; as opções entram no fim do áudio (o certo: 8 e⁻). O acerto traz a festa e o 11.1D
       { tempo: 34,    acao: () => Cena12N.pergunta("Qual é o total de elétrons de valência para montar a molécula?",
           [["6 e<sup>−</sup>", 0], ["7 e<sup>−</sup>", 0], ["8 e<sup>−</sup>", 1]], "dialogo11_1C", "dialogo11_1D", false,
-          "audio/audio_moleculas_11.1C-erro.mp3") }   // errou: "Péra... O oxigênio tem 6 elétrons. Mais os dois que vem dos hidrogênios, isso dá quanto no total?"
+          "audio/audio_moleculas_11.1C-erro.mp3", "6 + 1 + 1 = 8") }   // 2º erro: a conta piscando   // errou: "Péra... O oxigênio tem 6 elétrons. Mais os dois que vem dos hidrogênios, isso dá quanto no total?"
     ],
     // tudo volta ao normal; sem play: as opções entram (quem leva adiante é a resposta certa) e, até o aluno escolher,
     // os "e⁻" dos lados pulsam em ciclo
@@ -6800,7 +6804,9 @@ const Cena71 = {
     // antes(seguir): o que acontece depois da festa do acerto e antes da narração da resposta (ela entra no seguir())
     // junto: a narração da resposta começa junto com a festa (aplausos e fanfarra), sem esperar ela acabar
     // dica: o áudio que toca a cada resposta errada (junto com o tremor vermelho); tocar numa opção o corta
-    this.perg = { tipo, de: outra ? outra.de : g.pergunta[0], para: outra ? outra.para : g.pergunta[1], antes: outra && outra.antes, junto: outra && outra.junto, dica: outra && outra.dica };
+    // conta: com ela, a dica falada toca só no 1º erro e, no 2º, a conta aparece piscando (some ao tocar numa opção)
+    this.perg = { tipo, de: outra ? outra.de : g.pergunta[0], para: outra ? outra.para : g.pergunta[1], antes: outra && outra.antes, junto: outra && outra.junto, dica: outra && outra.dica,
+      conta: outra && outra.conta, erros: 0 };
     const dig = (outra && outra.digitar) || 0;   // digitar: em quantos segundos a pergunta é digitada
     Palco.adicionar(`
       <div class="c72-quiz${outra ? (outra.classe ? " " + outra.classe : "") : " formula-" + tipo}${opcoes.some(([h]) => h.replace(/<[^>]+>/g, "").length > 8) ? " longas" : ""}">
@@ -6818,6 +6824,7 @@ const Cena71 = {
       const b = e.target.closest(".c4-op"); if (!b || caixa.classList.contains("respondido")) return;
       Player.calar();   // respondeu com a narração ainda falando: ela para na hora
       if (this.somDica) { this.somDica.pause(); this.somDica = null; }   // (e a dica do erro, se ainda estiver falando)
+      const conta = this.$(".c72-conta"); if (conta) conta.remove();   // (a conta do 2º erro some)
       b.dataset.certa === "1" ? this.acertou(b) : this.errou(b);
     });
   },
@@ -6827,7 +6834,11 @@ const Cena71 = {
     if (this.perg && /^dialogo10_/.test(this.perg.de)) Placar.erro(this.perg.de);
     if (this.perg && this.perg.livre) PontosLivre.tira("total");   // (os exemplos livres: errou o total de elétrons)
     Vibra.tocar(this.perg && this.perg.tipo === "oxigenio" ? "oxigenioErrada" : "cloroErrada");
-    if (this.perg && this.perg.dica) {   // a dica falada, 1s depois do tremor
+    const nErro = this.perg ? ++this.perg.erros : 1;
+    if (this.perg && this.perg.conta && nErro >= 2) {   // 2º erro: a conta, piscando, acima das opções (sem áudio)
+      const q = this.$(".c72-quiz .c4-opcoes");
+      if (q && !this.$(".c72-conta")) q.insertAdjacentHTML("beforebegin", `<p class="c72-conta">${this.perg.conta}</p>`);
+    } else if (this.perg && this.perg.dica) {   // a dica falada, 1s depois do tremor
       const a = new Audio(this.perg.dica); a.playbackRate = Velocidade.v || 1; this.somDica = a;
       a.addEventListener("ended", () => { if (this.somDica === a) this.somDica = null; }, { once: true });
       const cena = this.$(".c72-quiz");
@@ -11215,9 +11226,10 @@ const Cena12N = {
   },
   // a pergunta, digitada; as opções entram no fim do áudio (opcoes) ou logo depois da pergunta (logo = true)
   // (dica: o áudio que toca a cada resposta errada)
-  pergunta(texto, opcoes, de, para, logo = false, dica) {
+  // (conta: com ela, a dica só toca no 1º erro; no 2º, a conta aparece piscando)
+  pergunta(texto, opcoes, de, para, logo = false, dica, conta) {
     Palco.el.querySelectorAll(".c72-quiz").forEach(q => q.remove());
-    Cena71.pergunta("nitrogenio", { texto: "", opcoes, de, para, dica });
+    Cena71.pergunta("nitrogenio", { texto: "", opcoes, de, para, dica, conta });
     const q = this.$(".c72-quiz"); q.classList.add("c12nq");
     const p = q.querySelector(".c72-pergunta"), caixa = q.querySelector(".c4-opcoes");
     caixa.style.visibility = "hidden";
