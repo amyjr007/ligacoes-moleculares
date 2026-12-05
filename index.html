@@ -1824,7 +1824,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v504 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v505 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -2900,7 +2900,7 @@ const Quiz = (() => {
         vibe([40, 40, 80]);
         setTimeout(() => {
           if (f < total - 1) { som("transition_cube"); poe(f + 1); travado = false; return; }
-          if (nq < questoes.length - 1) mostra(nq + 1, true);
+          if (nq < questoes.length - 1) { mostra(nq + 1, true); iniciaFala(nq + 1); }   // questão 2: 1s depois, a fala dela
           else {
             // a nota: cada exemplo acertado de primeira vale um ponto (de 10), no mesmo anel do cartão do Resumo Interativo
             const primeira = exemplosTodos - errados.size, nota = Math.max(1, Math.round(10 * primeira / exemplosTodos));
@@ -2990,19 +2990,22 @@ const Quiz = (() => {
     });
   }
 
-  /* ── A NARRAÇÃO DE ENTRADA ──
-     1s depois de o quiz abrir: "Mova a lupa mágica pra ver as moléculas e marque a fórmula
-     molecular de cada substância" (gravada na ElevenLabs em 05/12/2026 — audio_moleculas_5Q).
-     Tocar numa lupa ou numa alternativa com ela ainda falando corta a fala na hora;
-     fechar o quiz também. Só na entrada: o Refazer não repete. */
-  const fala = new Audio("audio/audio_moleculas_5Q.mp3");
+  /* ── AS NARRAÇÕES DAS QUESTÕES ── (gravadas na ElevenLabs em 05/12/2026, com a voz 2, Leonardo)
+     questão 1 — 1s depois de o quiz abrir: "Mova a lupa mágica pra ver as moléculas e marque a
+       fórmula molecular de cada substância" (audio_moleculas_5Q)
+     questão 2 — 1s depois de a folha virar para ela: "Agora a gente vai fazer o contrário: eu te dou
+       a fórmula molecular e você marca o modelo de molécula que melhor representa a fórmula" (audio_moleculas_5Q2)
+     Tocar numa lupa ou numa alternativa com a fala ainda tocando corta a fala na hora;
+     fechar o quiz também. A da questão 1 é só na entrada: o Refazer não repete. */
+  const FALAS = ["audio/audio_moleculas_5Q.mp3", "audio/audio_moleculas_5Q2.mp3"].map(src => new Audio(src));
   let falaEspera = 0;
   function calaFala() {
     clearTimeout(falaEspera); falaEspera = 0;
-    try { fala.pause(); fala.currentTime = 0; } catch (_) {}
+    FALAS.forEach(a => { try { a.pause(); a.currentTime = 0; } catch (_) {} });
   }
-  function iniciaFala() {
+  function iniciaFala(n = 0) {
     calaFala();
+    const fala = FALAS[n]; if (!fala) return;
     falaEspera = setTimeout(() => { falaEspera = 0; try { fala.play().catch(() => {}); } catch (_) {} }, 1000);
   }
   modal.addEventListener("pointerdown", e => { if (e.target.closest(".q2-lupa, .q2-alt")) calaFala(); });
