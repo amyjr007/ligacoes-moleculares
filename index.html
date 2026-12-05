@@ -291,6 +291,15 @@
   .btn-play:hover { transform: scale(1.05); }
   .btn-play:active { transform: scale(.95); }
   .btn-play #iconePlay { width: 20px; height: 20px; }
+  /* ↺ repetir a narração (ao lado do play, à esquerda): remonta a tela do começo e refaz os eventos no tempo do áudio */
+  .btn-repetir { position: absolute; right: calc(100% + 16px); top: 50%; translate: 0 -50%;
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(10,19,34,.62); border: 1.5px solid rgba(255,194,75,.55); color: var(--ambar);
+    transition: transform .15s ease, opacity .3s ease; }
+  .btn-repetir svg { width: 18px; height: 18px; }
+  .btn-repetir:hover { transform: scale(1.06); }
+  .btn-repetir:active { transform: scale(.92); }
+  .btn-repetir[hidden] { display: none; }
   /* anel do tempo do áudio, em volta do botão */
   .btn-play .anel { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); max-width: none; transform: rotate(-90deg); pointer-events: none; overflow: visible; }
   .anel circle { fill: none; stroke-width: 5; }
@@ -1824,7 +1833,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v510 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v511 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -1868,6 +1877,9 @@
 
     <!-- play no canto do palco, por cima da cena -->
     <div class="faixa-player">
+      <button class="btn-repetir" id="btnRepetir" type="button" hidden aria-label="Repetir esta narração do começo" title="Repetir do começo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+      </button>
       <button class="btn-play" id="btnPlay" aria-label="Tocar narração">
         <!-- anel do tempo: se fecha conforme o áudio avança -->
         <svg class="anel" viewBox="0 0 100 100" aria-hidden="true">
@@ -15662,6 +15674,7 @@ const Player = {
     ui.progresso(0);
     if (n.inicio) n.inicio(Palco);      // cena de antes do play
     atualizarSumario();
+    document.getElementById("btnRepetir").hidden = false;   // (há uma narração: dá para repeti-la)
   },
 
   tocar() {
@@ -17655,6 +17668,16 @@ sumario.addEventListener("click", e => {
   Lab.salto = true;   // (pelo sumário: a câmera do laboratório troca para a desta narração, mesmo com outra seguindo)
   if (NARRACOES[i].esperaPlay) Player.carregar(i, false);
   else Player.irPara(i, false, NARRACOES[i].entrada || 0);
+});
+
+// ↺ repetir: a narração atual do começo, como pelo sumário (a tela é remontada pelo "inicio" e os eventos voltam a
+// acontecer no tempo do áudio). Algumas narrações contam com a tela que a anterior deixou: essas podem precisar de ajuste.
+document.getElementById("btnRepetir").addEventListener("click", () => {
+  const i = Player.indice; if (i == null || !NARRACOES[i]) return;
+  Player.terminou = false;
+  Lab.salto = true;   // (a câmera do laboratório vai direto para a desta narração)
+  if (NARRACOES[i].esperaPlay) Player.carregar(i, false);
+  else Player.irPara(i, false, 0);
 });
 
 document.addEventListener("keydown", e => {
