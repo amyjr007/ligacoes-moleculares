@@ -1833,7 +1833,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v511 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v512 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -5616,6 +5616,11 @@ const Quantico = {
     cena.add(poeira);
 
     // moléculas espalhadas pelo volume visível
+    // A ÁGUA É LÍQUIDA: as moléculas ficam bem juntas, quase se encostando, sem ordem nenhuma (cada uma virada para um lado)
+    // e enchendo a faixa de ponta a ponta — a água continua além da tela. Elas tremem pouco no lugar e giram mais (o
+    // líquido se agita), e a nuvem de cada uma é menor, para o conjunto não virar uma mancha de brilho.
+    // Os gases (cloro, oxigênio...) continuam soltos e espaçados.
+    const liquido = molecula === "agua";
     const moleculas = [];
     let area = { x: 8, yMin: -4, yMax: 2 };
     const ajustar = () => {
@@ -5626,19 +5631,23 @@ const Quantico = {
       if (cheia && camera.aspect < 1.6) camera.position.z *= 1.35;    // caixa pequena (celular): moléculas menores
       // faixa útil: abaixo do título e da frase (topo ~28% do palco) e acima da base
       const hy = Math.tan(THREE.MathUtils.degToRad(20)) * camera.position.z;
-      area = cheia ? { x: hy * camera.aspect * .8, yMin: -hy * .72, yMax: hy * .72 } : { x: hy * camera.aspect * .82, yMin: -hy * .78, yMax: hy * .3 };
+      area = cheia ? { x: hy * camera.aspect * .8, yMin: -hy * .72, yMax: hy * .72 } : { x: hy * camera.aspect * (liquido ? .98 : .82), yMin: -hy * .78, yMax: hy * .3 };
     };
     const obs = new ResizeObserver(ajustar); obs.observe(caixa); ajustar();
-    const N = camera.aspect < .9 || (cheia && camera.aspect < 1.6) ? 8 : 11;
+    const N = liquido ? (camera.aspect < .9 ? 22 : 30) : camera.aspect < .9 || (cheia && camera.aspect < 1.6) ? 8 : 11;
+    const DIST = liquido ? 2.3 : 3, TENT = liquido ? 400 : 80;   // distância mínima entre os centros; tentativas para achar um lugar
     for (let i = 0; i < N; i++) {
+      let p, tent = 0;
+      do { p = new THREE.Vector3((Math.random() * 2 - 1) * area.x, area.yMin + Math.random() * (area.yMax - area.yMin), liquido ? -3.2 + Math.random() * 3.6 : -3 + Math.random() * 4.5); tent++; }
+      while (tent < TENT && moleculas.some(o => o.userData.base.distanceTo(p) < DIST));
+      if (liquido && tent >= TENT) break;   // a água já está cheia: não cabe mais nenhuma sem encavalar
       const m = molecula === "cloro" ? this.cloro(mats, geo) : molecula === "oxigenio" ? this.oxigenio(mats, geo)
               : molecula === "nitrogenio" ? this.nitrogenio(mats, geo) : molecula === "hcl" ? this.hcl(mats, geo) : this.agua(mats, geo);
-      let p, tent = 0;
-      do { p = new THREE.Vector3((Math.random() * 2 - 1) * area.x, area.yMin + Math.random() * (area.yMax - area.yMin), -3 + Math.random() * 4.5); tent++; }
-      while (tent < 80 && moleculas.some(o => o.userData.base.distanceTo(p) < 3));
+      if (liquido) m.userData.nuvem.scale.setScalar(3.2);
       m.quaternion.setFromEuler(new THREE.Euler(Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3));
       Object.assign(m.userData, { base: p, fase: Math.random() * 100, giro: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(),
-                                  vel: .15 + Math.random() * .25, entrada: i * .07, acao: null, q0: m.quaternion.clone() });
+                                  vel: liquido ? .3 + Math.random() * .45 : .15 + Math.random() * .25, entrada: i * (liquido ? .04 : .07), acao: null, q0: m.quaternion.clone(),
+                                  agita: liquido ? .4 : 1 });
       m.position.copy(p); m.scale.setScalar(0);
       cena.add(m); moleculas.push(m);
     }
@@ -5784,7 +5793,8 @@ const Quantico = {
           if (ob) m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * ob));
         } else {
           // deriva lenta (agitação térmica) e giro próprio
-          m.position.set(u.base.x + Math.sin(t * .31 + u.fase) * .5, u.base.y + Math.sin(t * .27 + u.fase * 1.7) * .4, u.base.z + Math.sin(t * .23 + u.fase * .6) * .5);
+          const ag = u.agita ?? 1;   // (a água líquida, apertada: treme menos, para uma não entrar na outra)
+          m.position.set(u.base.x + Math.sin(t * .31 + u.fase) * .5 * ag, u.base.y + Math.sin(t * .27 + u.fase * 1.7) * .4 * ag, u.base.z + Math.sin(t * .23 + u.fase * .6) * .5 * ag);
           m.quaternion.copy(u.q0).multiply(new THREE.Quaternion().setFromAxisAngle(u.giro, t * u.vel));
         }
         m.scale.setScalar((e > 0 ? saida(e) : 0) * (1 + .22 * s.pulso) * (1 + .7 * (s.estouro || 0)));
