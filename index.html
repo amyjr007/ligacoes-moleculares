@@ -1824,7 +1824,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v501 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v502 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3957,7 +3957,7 @@ const NARRACOES = [
       // "Somando": o "2" volta; o "1 e⁻ + 1 e⁻" e o "6 e⁻" crescem (e ficam assim até o fim do áudio)
       { tempo: 31.76, acao: () => { Cena12.letra("2", false); Cena12N.realcarLado("esq"); Cena12N.realcarLado("dir"); } },
       // "qual é o total…": a pergunta, digitada; as opções entram no fim do áudio (o certo: 8 e⁻). O acerto traz a festa e o 11.1D
-      { tempo: 34,    acao: () => Cena12N.pergunta("Qual é o total de elétrons de valência para montar a molécula?",
+      { tempo: 34,    acao: () => Cena12N.pergunta("Qual o total de elétrons de valência da molécula?",
           [["6 e<sup>−</sup>", 0], ["7 e<sup>−</sup>", 0], ["8 e<sup>−</sup>", 1]], "dialogo11_1C", "dialogo11_1D", false,
           "audio/audio_moleculas_11.1C-erro.mp3", "6 + 1 + 1 = 8") }   // 2º erro: a conta piscando   // errou: "Péra... O oxigênio tem 6 elétrons. Mais os dois que vem dos hidrogênios, isso dá quanto no total?"
     ],
