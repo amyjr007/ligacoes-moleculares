@@ -1835,7 +1835,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v516 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v517 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3074,10 +3074,11 @@ const Quiz = (() => {
     modal.setAttribute("aria-hidden", "false");
     ajustaQ1();
     iniciaDica();
-    iniciaFala();                                      // 1s depois: "Mova a lupa mágica..."
+    calaFala(); digEl = 0; poeDigitado(0, 0);          // o enunciado espera em branco durante o giro do cubo
     vibe(18);
     cubo(pagina, modal, "cubo-sobe-sai", "cubo-sobe-entra", () => {
       pagina.classList.add("atras-do-quiz");
+      iniciaFala(0);   // 1s depois de a face terminar de virar: "Mova a lupa mágica..." (e a digitação)
       // o foco vai para o ✕: daí o Tab percorre o quiz, e não a página por trás
       modal.querySelector(".modal-close").focus({ preventScroll: true });
     });
