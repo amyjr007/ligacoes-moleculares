@@ -1842,7 +1842,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v524 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v525 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -6258,7 +6258,8 @@ const Cena4R = {
     if (ctx.atualizar) ctx.atualizar();   // (a câmera no segundo atual, antes de medir)
     const V = (x, y) => new ctx.THREE.Vector3(x, y, .9);
     const c = ctx.naTela(V(ctx.gx, 1.05)), borda = ctx.naTela(V(ctx.gx + .95, 1.05));
-    const d = Math.max(64, Math.round((borda.x - c.x) * 1.7 * (opcoes.escala || 1)));
+    // (a lupa do copo da 4R/5 e da 6: 20% maior — e as moléculas com ela — por pedido da professora; o 11.1 passa a sua escala)
+    const d = Math.max(64, Math.round((borda.x - c.x) * 1.7 * (opcoes.escala || 1.2)));
     // área da água na tela: é por ela que a lupa pode passear
     const a = ctx.naTela(V(ctx.gx - .9, 1.88)), b = ctx.naTela(V(ctx.gx + .9, .3));
     const agua = { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
