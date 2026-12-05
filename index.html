@@ -295,7 +295,9 @@
   .btn-repetir { position: absolute; right: calc(100% + 16px); top: 50%; translate: 0 -50%;
     width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
     background: rgba(10,19,34,.62); border: 1.5px solid rgba(255,194,75,.55); color: var(--ambar);
-    transition: transform .15s ease, opacity .3s ease; }
+    transition: transform .15s ease, opacity .5s ease; }
+  /* o ↺ some junto com o botão que levou adiante (o OK, o Passo N...) e volta junto com o play e o anel (ver .play-espera) */
+  .faixa-player.play-espera .btn-repetir { opacity: 0; pointer-events: none; }
   .btn-repetir svg { width: 18px; height: 18px; }
   .btn-repetir:hover { transform: scale(1.06); }
   .btn-repetir:active { transform: scale(.92); }
@@ -1835,7 +1837,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v518 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v519 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -17615,7 +17617,13 @@ document.getElementById("btnEntendi").addEventListener("click", e => {
   // atrasoOk (na narração): quantos segundos esperar, depois do estouro, antes da próxima narração (7.4A: 1s)
   const i = Player.indice, atraso = (NARRACOES[i] || {}).atrasoOk || 0;
   const antes = (NARRACOES[i] || {}).antesOk;   // (7.8: a molécula volta à de Lewis antes da troca de câmera)
-  Promise.all([Espoca.botao(b), antes ? antes() : null]).then(() => { ui.modoEntendi(false); b.getAnimations().forEach(a => a.cancel()); delete b.dataset.espocando;
+  // o "OK" redondo não espoca: some em fade out, junto com o ↺; os dois voltam com o play e o anel 1,5s depois (.play-espera)
+  const sumir = b.classList.contains("redondo") ? (() => {
+    clearTimeout(Espoca.tPlay); ui.faixa.classList.add("play-espera");
+    Espoca.tPlay = setTimeout(() => ui.faixa.classList.remove("play-espera"), 1500);
+    return b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+  })() : Espoca.botao(b);
+  Promise.all([sumir, antes ? antes() : null]).then(() => { ui.modoEntendi(false); b.getAnimations().forEach(a => a.cancel()); delete b.dataset.espocando;
     const aoOk = ui.aoOk; ui.aoOk = null;
     if (aoOk) return aoOk();   // (15.5: o OK só retoma o áudio pausado)
     if (Player.indice !== i) return;
