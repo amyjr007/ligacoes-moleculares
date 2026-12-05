@@ -1845,7 +1845,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v530 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v531 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -5494,6 +5494,15 @@ const Quantico = {
     this.alinharBastoes(grupo.userData);
     return grupo;
   },
+  // uma molécula sozinha numa cena (o copo da 4R e da 6): no fade in (meio transparente) o bastão aparecia por dentro das bolas.
+  // As bolas são desenhadas antes (renderOrder negativo: antes também do copo e da água, que, na frente, a cobrem normalmente)
+  // e gravam a profundidade; os bastões depois, e o que deles fica dentro das bolas não aparece
+  ordemBolas(m) {
+    const u = m.userData;
+    [u.O, ...u.Hs].forEach(a => { a.renderOrder = -3; a.material.depthWrite = true; });
+    u.bastoes.forEach(b => { b.renderOrder = -2; });
+    u.nuvem.renderOrder = -4;
+  },
   // bastão do O até cada H, acompanhando a posição dos átomos
   // duplo: o 2º bastão da ligação dupla (O₂) — os dois andam lado a lado, afastados do eixo
   alinharBastoes({ O, Hs, bastoes, duplo, triplo }) {
@@ -6167,6 +6176,7 @@ const Cena4R = {
       const mats = { O: mat(Quantico.CORES.O), H: mat(Quantico.CORES.H), ligacao: mat(Quantico.CORES.ligacao), nuvem: halo };
       const geo = { esfera: new T.SphereGeometry(1, 48, 32), bastao: new T.CylinderGeometry(.13, .13, 1, 24, 1, true) };
       ctx.mol = Quantico.agua(mats, geo);
+      Quantico.ordemBolas(ctx.mol);
       ctx.mol.visible = false;
       ctx.cena.add(ctx.mol);
 
@@ -6394,6 +6404,7 @@ const Cena6 = {
                                              transparent: true, depthWrite: false, blending: T3.AdditiveBlending, opacity: 0 });
         const geo = { esfera: new T3.SphereGeometry(1, 48, 32), bastao: new T3.CylinderGeometry(.13, .13, 1, 24, 1, true) };
         const m = ctx.mol = Quantico.agua({ O: mat(Quantico.CORES.O), H: mat(Quantico.CORES.H), ligacao: mat(Quantico.CORES.ligacao), nuvem: halo }, geo);
+        Quantico.ordemBolas(m);
         ctx.cena.add(m);
         // os elétrons: dois por ligação, como na narração 2
         const texE = Quantico.textura([[0, "rgba(163,219,247,1)"], [.35, "rgba(163,219,247,.45)"], [1, "rgba(163,219,247,0)"]]);
