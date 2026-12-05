@@ -360,6 +360,8 @@
   }
   /* só no celular (em pé): a definição de molécula 2px maior; "Notação de Lewis" (7.4A) duas linhas mais para baixo */
   @media (orientation: portrait) and (max-width: 600px) {
+    /* o ↺ (repetir) no celular: 15px para a direita e 20px para baixo (ajuste da professora, palco de 352 × 580) */
+    .btn-repetir { translate: 15px calc(-50% + 20px); }
     .c1-definicao { font-size: calc(clamp(1.1rem, 4.6vw, 1.6rem) + 2px); }
     .c74-hund { translate: 0 2.5em; }
   }
@@ -1833,7 +1835,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v515 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v516 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
