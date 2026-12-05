@@ -1845,7 +1845,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v531 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v532 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -15529,6 +15529,19 @@ const Lupa = {
       x: s * 2 + Math.random() * (campo.w - s * 4), y: s * 2 + Math.random() * (campo.h - s * 4),
       vx: (Math.random() - .5) * d * vel, vy: (Math.random() - .5) * d * vel,
       rot: Math.random() * 6.3, vr: (Math.random() - .5) * (gas ? 4.5 : 2.4), esc: .8 + Math.random() * .35 }));
+    // A ÁGUA É LÍQUIDA: as moléculas não voam pelo copo como as de um gás. Ficam juntinhas (uma rede com os lugares bem
+    // bagunçados, sem ordem de cristal), cada uma tremendo em volta do seu lugar e balançando/girando devagar, sem sair dali
+    if (!gas) {
+      const D = s * 3.6, dy = D * .87;
+      ms.length = 0;
+      for (let lin = 0, y = s * 1.2; y < campo.h - s; lin++, y += dy)
+        for (let x = (lin % 2 ? D / 2 : 0) + s * 1.2; x < campo.w - s; x += D)
+          ms.push({ hx: x + (Math.random() - .5) * D * .36, hy: y + (Math.random() - .5) * dy * .36, x, y,
+                    rot0: Math.random() * 6.3, rot: 0, vr: (Math.random() - .5) * .5, esc: .85 + Math.random() * .25,
+                    fx: 1.6 + Math.random() * 1.4, fy: 1.6 + Math.random() * 1.4, fr: .8 + Math.random() * .8, ph: Math.random() * 6.3,
+                    amp: D * (.07 + Math.random() * .05) });
+    }
+    let relogio = 0;
     // as ligações (dupla: dois traços lado a lado) e as moléculas de cada gás, vistas de frente e girando
     const traco = (x, y, p, w, dupla) => {
       g.strokeStyle = "rgba(200,200,200,.9)"; g.lineWidth = w;
@@ -15597,8 +15610,13 @@ const Lupa = {
       // gás: o fundo da lente escurece (no cilindro, opaco, a lente funciona como um raio X; no frasco de vidro, mais leve)
       if (gas) { g.fillStyle = tipo === "amonia" ? "rgba(10,19,34,.6)" : "rgba(8,14,26,.9)"; g.beginPath(); g.arc(R, R, R, 0, Math.PI * 2); g.fill(); }
       const off = desloc();
+      relogio += dt;
       ms.forEach(m => {
-        m.x += m.vx * dt; m.y += m.vy * dt; m.rot += m.vr * dt;
+        if (!gas) {   // líquido: treme em volta do lugar (hx, hy) e balança/gira devagar
+          const t = relogio;
+          m.x = m.hx + Math.sin(t * m.fx + m.ph) * m.amp; m.y = m.hy + Math.cos(t * m.fy + m.ph * 1.3) * m.amp;
+          m.rot = m.rot0 + t * m.vr + Math.sin(t * m.fr + m.ph) * .5;
+        } else { m.x += m.vx * dt; m.y += m.vy * dt; m.rot += m.vr * dt; }
         // quicam nas bordas do campo (a água do copo)
         const b = s * 2;
         if (m.x < b || m.x > campo.w - b) { m.vx = -m.vx; m.x = Math.min(Math.max(m.x, b), campo.w - b); }
