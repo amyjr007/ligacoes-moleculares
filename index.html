@@ -1824,7 +1824,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v508 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v509 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3287,12 +3287,14 @@ const NARRACOES = [
       // (áudio regravado na ElevenLabs em 02/12/2026, 3ª versão; os tempos vêm das marcas do texto — ferramentas/tempos/7.3.json)
       { tempo: 1.2,   acao: () => Cena71.tirarPergunta() },       // "Isso, Cl₂.": a pergunta e as alternativas somem em fade
       { tempo: 3.08,  acao: () => Cena71.estourar(4.2) },         // "Deixa eu limpar as outras moléculas e...": estouram depressa (até 4,2s); fica uma
-      { tempo: 4.2,   acao: () => Cena71.centralizar(1.7) },      // a que sobrou vai girando para o meio e já está na frente no "Pronto!" (6s)
+      { tempo: 4.2,   acao: () => { Cena71.centralizar(1.7); Cena71.crescerAtomos(1.7); } },   // a que sobrou vai girando para o meio e já está na frente no "Pronto!" (6s); no caminho, os átomos crescem até o tamanho de separados
       { tempo: 8.5,   acao: () => Cena71.giroCompleto(1) },        // a molécula dá uma volta em todos os eixos, em 1s
       { tempo: 15,    acao: () => Cena71.brilhoNuvem(true) },      // "a molécula aqui": o brilho de trás (a nuvem) aumenta
       { tempo: 16,    acao: () => { Cena71.brilhoNuvem(false); Cena74.pulsarAtomo("A", .5); Cena74.pulsarAtomo("B", .5); } },   // "os átomos": os átomos pulsam e o brilho volta ao normal
       { tempo: 16.75, acao: () => Cena71.esticarLigacao(true) },  // "e a ligação": os átomos se afastam e a ligação estica, com brilho
       { tempo: 18.56, acao: () => Cena71.esticarLigacao(false) }, // "esconde": tudo volta ao normal
+      { tempo: 19,    acao: () => Cena74.paresNaMolecula(true, .6) },   // os elétrons nos átomos (os mesmos dos 26,48s), em fade in
+      { tempo: 21,    acao: () => Cena74.paresNaMolecula(false, .6) },  // e somem em fade out (voltam aos 26,48s)
       { tempo: 26.48, acao: () => Cena74.paresNaMolecula(true, 1) },    // "revelando todos os elétrons": 3 pares em cada átomo, em fade in (1s)
       { tempo: 33.24, acao: () => Cena74.paresNaMolecula(false, 1) },   // fim do parágrafo: os pares saem em fade out
       { tempo: 34.12, acao: () => Cena71.escurecerTela() },              // "Pela regra...": a tela escurece
@@ -3301,7 +3303,7 @@ const NARRACOES = [
     aoFim: () => Cena71.esperarToque("dialogo7_4") },   // tela escura: o toque na tela leva ao 7.4
   // depois do toque na tela escura do 7.3 (o antigo 7.3A + 7.4, num áudio só): a separação e os 7 elétrons de cada Cl
   { id: "dialogo7_4", titulo: "Cloro: família 7A", src: "audio/audio_moleculas_7.4.mp3",
-    inicio: () => { Cena71.montarFinal(); Cena71.estourar(0); Cena71.centralizar(0); },   // pela navegação rápida: a molécula de Cl₂ no meio
+    inicio: () => { Cena71.montarFinal(); Cena71.estourar(0); Cena71.centralizar(0); Cena71.crescerAtomos(0); },   // pela navegação rápida: a molécula de Cl₂ no meio (átomos já grandes)
     eventos: [
       // (áudio regravado na ElevenLabs em 02/12/2026, 5ª versão — "E 7 pro cloro da direita"; os tempos vêm das marcas do texto — ferramentas/tempos/7.4.json)
       { tempo: 5.12,  acao: () => Cena82.maoQuebra() },   // "É só puxar aqui": a mãozinha aparece, aperta o átomo da direita e puxa
@@ -6972,6 +6974,14 @@ const Cena71 = {
     const f = (P.top + P.height / 2 - caixa.top) / caixa.height;   // o meio do palco, medido dentro da caixa das moléculas
     q.destacar(this.m, dur, { f, giros: 1 });
     this.m.userData.est.semToque = true;   // daqui em diante ela não sai girando ao ser tocada
+  },
+
+  // 7.3: a molécula que sobrou, indo para a frente, tem os átomos crescidos até o tamanho que eles têm separados (dur 0: na hora)
+  crescerAtomos(dur = 1) {
+    const q = this.quantum, m = this.m; if (!q || !m) return;
+    const s = m.userData.est, esc = this.escalaSeparados(m);
+    if (!dur) { s.escalaO = s.escalaH = esc; return; }
+    q.animar(s, "escalaO", esc, dur); q.animar(s, "escalaH", esc, dur);
   },
 
   // 21s: a ligação arrebenta — estalo de luz, faíscas, tranco da tela; os átomos são arremessados para os lados
