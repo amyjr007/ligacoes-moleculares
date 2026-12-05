@@ -1824,7 +1824,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v502 · 04/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v503 · 04/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3457,7 +3457,7 @@ const NARRACOES = [
       { tempo: 14,   acao: () => Cena71.pergunta("oxigenio", {     // a pergunta é digitada; depois, as opções
           texto: "Quantos elétrons faltam pro octeto?", digitar: 1.3,
           opcoes: [["1", 0], ["2", 1], ["3", 0]], de: "dialogo8_3", para: "dialogo8_4", classe: "c84q",
-          dica: "audio/audio_moleculas_8.3-erro.mp3" }) }   // errou: "Calma, pensa um pouco. Cada oxigênio tem 6 elétrons de valência. Quantos faltam pra oito?"
+          dica: "audio/audio_moleculas_8.3-erro.mp3", conta: "Tem 6. Pra 8 falta quanto?" }) }   // 2º erro: o texto piscando (sem áudio). 1º erro: "Calma, pensa um pouco. Cada oxigênio tem 6 elétrons de valência. Quantos faltam pra oito?"
     ],
     aoFim: () => ui.semPlay(true) },                               // o play some: quem leva ao áudio 8.4 é a resposta certa
   // depois do acerto: eu organizo o O da esquerda; o aluno, o da direita
@@ -3621,7 +3621,7 @@ const NARRACOES = [
       { tempo: 0.6,  acao: () => Cena71.pergunta("nitrogenio", {               // a pergunta é digitada; depois, as opções
           texto: "Quantos elétrons cada N compartilha?", digitar: 1.6, classe: "c93q",
           opcoes: [["1", 0], ["2", 0], ["3", 1]], de: "dialogo9_3A", para: "dialogo9_4",
-          dica: "audio/audio_moleculas_9.3A-erro.mp3" }) }   // errou: "Tem 5 elétrons de valência, pra oito faltam quantos?"
+          dica: "audio/audio_moleculas_9.3A-erro.mp3", conta: "Tem 5. Pra 8 falta quanto?" }) }   // 2º erro: o texto piscando (sem áudio). 1º erro: "Tem 5 elétrons de valência, pra oito faltam quantos?"
     ],
     aoFim: () => ui.semPlay(true) },                               // o play some: quem leva ao áudio 9.4 é a resposta certa
   // a 9.4 começa e o aluno já pode distribuir os elétrons nos dois N: um em cada lado e depois o par, do lado de fora.
