@@ -1842,7 +1842,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v525 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v526 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -3225,8 +3225,9 @@ const NARRACOES = [
     // (regravado na ElevenLabs em 29/11/2026: "Muito bem. Só pra constar, aqui, na lupa, as ligações estão ocultas, mas a
     //  proporção de átomos em cada molécula é a mesma: dois hidrogênios pra um oxigênio. [...] Clica aí no quiz pra gente ver.")
     entrada: 29.2,                                         // pela navegação rápida, entra no fim ("Clica aí no quiz...")
-    // vindo do play, a cena do copo continua no palco; pela navegação rápida, parte do mundo quântico
-    inicio: () => { if (!Palco.el.firstElementChild) Cena4.montarFinal(); },
+    // vindo do play, a cena do copo continua no palco; pela navegação rápida ou pelo ↺ (repetir), o copo com a lupa e o H₂O
+    // são montados já no fim da 4R
+    inicio: () => { if (!Palco.el.querySelector(".c5-copo")) Cena4R.montarFinal(); },
     eventos: [
       { tempo: 9.04,  acao: () => Lupa.realcar("h") },     // "dois hidrogênios": os dois H de uma molécula da lupa crescem
       { tempo: 10.32, acao: () => Lupa.realcar("o") },     // "um oxigênio": os H voltam e o O cresce por 1s
@@ -6111,13 +6112,14 @@ const Cena4R = {
   },
 
   // o copo já nasce montado (invisível, atrás do mundo quântico), para não travar o clarão
-  preparar(id = "dialogo4R") {
+  // final: a cena já no fim da narração (a câmera afastada, a molécula parada no lugar) — ver montarFinal
+  preparar(id = "dialogo4R", final = false) {
     if (this.$(".c5-copo")) return;
     const frase = this.$(".c3-frase");
     Palco.adicionar(`<div class="c5-copo" aria-label="Um copo com água"></div>`);
     const caixa = this.$(".c5-copo");
     caixa.style.top = frase ? `${frase.offsetTop + frase.offsetHeight + 6}px` : "28%";
-    this.ctx = Copo.montar(caixa, this.criarRoteiro(id));
+    this.ctx = Copo.montar(caixa, this.criarRoteiro(id, final));
     // (o fundo é a sala inteira, na câmera combinada, embaçada e com o véu de sempre — como no começo do "Regra do Octeto" —, e
     //  não mais a sala presa ao copo, que ficava 92% escura: era só a parede da bancada. O roteiroLab segue valendo para a 6)
   },
@@ -6147,7 +6149,7 @@ const Cena4R = {
   },
 
   // câmera e molécula presas ao tempo do áudio da narração (4R ou 4W)
-  criarRoteiro(id) {
+  criarRoteiro(id, final = false) {
     const tempo = this.TEMPOS[id];
     return {
     indice: NARRACOES.findIndex(n => n.id === id),
@@ -6192,6 +6194,7 @@ const Cena4R = {
       ctx.fim = { cx: (c.x0 + c.x1) / 2, cy: (c.y0 + c.y1) / 2, dist: 1.04 * Math.max((c.y1 - c.y0) / 2 / tg, (c.x1 - c.x0) / 2 / (tg * ctx.camera.aspect)) };
     },
     posicionar(t, ctx) {
+      if (final) t = 1e3;   // (montada já no fim: tudo parado onde a narração deixa)
       const T = ctx.THREE, cam = ctx.camera, f = ctx.fim;
       const suave = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
       // 5,5 → 7s: "reação inversa" — de dentro da água, a câmera recua até mostrar o copo inteiro
@@ -6231,6 +6234,19 @@ const Cena4R = {
       Quantico.alinharBastoes(u);
     }
     };
+  },
+
+  // a tela do fim da 4R, de uma vez (o "Hora do quiz" repetido pelo ↺ ou aberto pelo sumário): o título e a frase da
+  // substância, o copo com a água, a molécula parada em cima, o H₂O e a lupa
+  montarFinal() {
+    if (this.$(".c5-copo")) return;
+    Cena3.montarFinal();
+    Palco.el.querySelectorAll(".c3-quantico, .c3-aviso").forEach(e => e.remove());
+    this.preparar("dialogo4R", true);
+    const caixa = this.$(".c5-copo"); if (!caixa) return;
+    caixa.style.opacity = 1;
+    this.formula();
+    this.lupa();
   },
 
   // dash ao contrário — as linhas convergem e um clarão (pico 0,5s depois) esconde a troca de cena
