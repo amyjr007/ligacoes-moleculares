@@ -1837,7 +1837,7 @@
         <button type="submit" id="popNomeOk" disabled>Começar</button>
       </form>
     </div>
-    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v520 · 05/12/2026</span>
+    <button class="btn-iniciar" id="btnIniciar" type="button"><span class="ico"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg></span><span class="lbl">Iniciar</span></button>    <span class="versao" id="versao">v521 · 05/12/2026</span>
     <div class="credit">
       <span class="avatar"><img src="imagens/amauri_jr.jpg" alt="Foto de Amauri Junior"></span>
       <span class="credit-txt"><small>Designed by</small><strong>Amauri Junior</strong></span>
@@ -5810,7 +5810,8 @@ const Quantico = {
         m.scale.setScalar((e > 0 ? saida(e) : 0) * (1 + .22 * s.pulso) * (1 + .7 * (s.estouro || 0)));
         u.O.scale.setScalar(u.rO * s.escalaO);
         u.nuvem.material.opacity = (.55 + .12 * Math.sin(t * 2.1 + u.fase) + .9 * s.pulso) * s.opac * (s.nuvem ?? 1);   // nuvem eletrônica "respirando"
-        u.mats.forEach(x => { x.opacity = s.opac; x.emissiveIntensity = .55 * s.pulso; x.depthWrite = s.opac > .95; });
+        // (as bolas gravam a profundidade mesmo apagadas: o bastão não aparece por dentro delas — ver a ordem de desenho, no fim do quadro)
+        u.mats.forEach((x, j) => { x.opacity = s.opac; x.emissiveIntensity = .55 * s.pulso; x.depthWrite = j < 2 || s.opac > .95; });
         if (s.brilhoO) u.mats[0].emissiveIntensity += .6 * s.brilhoO;   // brilho só num átomo (os Cl das estruturas de Lewis)
         if (s.brilhoH) u.mats[1].emissiveIntensity += .6 * s.brilhoH;
         if (s.brilhoLig) u.mats[2].emissiveIntensity += .9 * s.brilhoLig;   // a ligação brilha (7.3)
@@ -5890,6 +5891,17 @@ const Quantico = {
       }
       poeira.material.opacity = .4 + .15 * Math.sin(t * 1.3);
       poeira.rotation.y = t * .01;
+      // ORDEM DE DESENHO: as moléculas da mais longe para a mais perto e, em cada uma, a nuvem, as bolas, os bastões e o resto
+      // (letras, halos). Assim, numa molécula apagada (meio transparente), as bolas escondem a parte do bastão que fica
+      // dentro delas — antes o "esqueleto" aparecia através — e as moléculas de trás continuam aparecendo através das da frente
+      moleculas.filter(m => m.visible)
+        .sort((a, b) => b.position.distanceToSquared(camera.position) - a.position.distanceToSquared(camera.position))
+        .forEach((m, k) => {
+          const u = m.userData, base = -1000 + k * 4;
+          m.traverse(o => {
+            o.renderOrder = o === u.nuvem ? base : o === u.O || u.Hs.includes(o) ? base + 1 : o.material && o.material === u.mats[2] ? base + 2 : base + 3;
+          });
+        });
       renderer.render(cena, camera);
       requestAnimationFrame(quadro);
     };
