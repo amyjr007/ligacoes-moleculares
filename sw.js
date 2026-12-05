@@ -1,6 +1,6 @@
 /* Service worker do app. Guarda tudo na instalação: depois da primeira
    visita, o app abre inteiro sem internet. */
-const CACHE = 'moleculas-v503';
+const CACHE = 'moleculas-v504';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -107,6 +107,7 @@ const ARQUIVOS = [
   './audio/audio_moleculas_4R.mp3',
   './audio/audio_moleculas_4W.mp3',
   './audio/audio_moleculas_5.mp3',
+  './audio/audio_moleculas_5Q.mp3',
   './audio/audio_moleculas_6.mp3',
   './audio/audio_moleculas_7.1.mp3',
   './audio/audio_moleculas_7.1A.mp3',
